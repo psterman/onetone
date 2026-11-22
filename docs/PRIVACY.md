@@ -1,6 +1,6 @@
 # Privacy Policy — OneTone
 
-**Last updated:** 2026-07-01
+**Last updated:** 2026-11-22
 
 OneTone ("一声") is a Windows desktop app that maps hardware keys to voice-input shortcuts. This policy describes what data the app handles and what leaves your computer.
 
@@ -10,6 +10,7 @@ OneTone ("一声") is a Windows desktop app that maps hardware keys to voice-inp
 - **Configuration stays on your PC.** Settings are stored under `%APPDATA%\onetone\`.
 - **No analytics or telemetry by default.** The app does not ship with usage tracking turned on.
 - **Updates check GitHub Releases only.** The built-in updater downloads signed release artifacts from GitHub to install new versions.
+- **Signing keys never ship with the app.** When a channel needs a service-side credential to sign a request, the app asks our own server to sign it instead of carrying the key in the binary.
 
 ## Data We Process Locally
 
@@ -24,7 +25,11 @@ OneTone ("一声") is a Windows desktop app that maps hardware keys to voice-inp
 
 1. **Software updates** — When you use "Check for updates", OneTone contacts GitHub Releases (`github.com/psterman/onetone`) to read `latest.json` and download installer files. No personal data is sent in this request beyond standard HTTPS metadata (IP address, user-agent) handled by GitHub.
 
-2. **Nothing else by default** — The app does not send keystrokes, audio, or configuration to third-party analytics services.
+2. **Optional model channels** — OneTone can forward text you type to a third-party model provider (for example Kimi, Kilo, WorkBuddy, 讯飞星火 / Loomy, 小浣熊, OpenCode Zen). Only channels you switch on yourself are contacted, and the request carries the text you asked to be processed plus whatever credentials that channel needs. Each provider applies its own privacy policy and terms, not this one.
+
+3. **Loomy (讯飞星火) SMS sign-in** — When you sign in to the Loomy channel with your phone number, your number and the verification code you receive are sent **straight to 讯飞's own interface** (`account.xfinfr.com`). They are never sent to us. So that the channel's app-level credential does not ship inside the app binary, the app asks our own server (`my.onetone.app/loomy-sign`) to sign the request instead. The app sends only a **fingerprint of the request body** (an MD5 hash) — not your phone number and not the verification code — and the signing key exists only as a secret on our server. We do not store either value.
+
+4. **Nothing else by default** — Beyond the above, the app does not send keystrokes, audio, or configuration to third-party analytics services.
 
 ## Third-Party Components
 

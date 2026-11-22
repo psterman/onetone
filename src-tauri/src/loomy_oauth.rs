@@ -1,34 +1,40 @@
 //! Loomy (讯飞) SMS login → model_provider upsert.
 //! Protocol aligned with dsh-our-free-model channel-pack loomy-*.
+//!
+//! 安全说明（2026-11-22）：app 级 AccessKey 不再进客户端。
+//! 密钥一旦进二进制就等于公开 —— 仓库 raw 匿名可读、安装包可解包，
+//! 别人拿去就能冒用你的身份给任意手机号发验证码。现在改成：
+//!   1. 客户端本地组装 body 并算 Content-MD5；
+//!   2. 把 { path, contentMd5 } 发给签名服务，换一组签好的请求头；
+//!   3. 密钥只存在于 Cloudflare Secret，仓库和安装包里都没有。
+//! 签名串第 4 段是 base64(MD5(body)) 而不是 body，所以服务端
+//! **看不到手机号与验证码**；上游请求仍由用户自己的 IP 发出，
+//! 用户体验（手机号 + 短信验证码）与改动前完全一致。
 
 use std::fs;
 use std::path::PathBuf;
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 use base64::Engine;
-use hmac::{Hmac, Mac};
 use md5::{Digest as _, Md5};
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
-use sha1::Sha1;
 
 use crate::data_root::effective_data_root;
 use crate::model_provider::{self, ModelProviderConfig};
-
-type HmacSha1 = Hmac<Sha1>;
 
 const PROVIDER_ID: &str = "loomy";
 const PROVIDER_NAME: &str = "Loomy（讯飞）";
 const ACCOUNT_BASE: &str = "https://account.xfinfr.com";
 const CHAT_BASE: &str = "https://loomyad.xunfei.cn/api/v1";
 const DEFAULT_MODEL: &str = "spark-x";
-const ACCESS_KEY_ID: &str = "2thryby66wxi53sk";
-const ACCESS_KEY_SECRET: &str = "zsak6eadrbawz683wf5r3m2snrwj868r";
 const APP_ID: &str = "GM3LOOMY";
 const SMS_TTL_SECS: i64 = 300;
 const SESSION_TTL_SECS: i64 = 1_209_600;
 const HTTP_TIMEOUT_SECS: u64 = 20;
 const OK_CODE: &str = "000000";
+/// 签名服务地址（app 级密钥由它保管）。可用环境变量覆盖，便于本地联调。
+const SIGN_BASE: &str = "https://my.onetone.app/loomy-sign";
 
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "camelCase")]
@@ -73,40 +79,9 @@ fn write_oauth(creds: &LoomyCreds) -> Result<(), String> {
     fs::write(path, raw).map_err(|e| e.to_string())
 }
 
-fn escape_rfc3986(value: &str) -> String {
-    let mut out = String::new();
-    for b in value.bytes() {
-        match b {
-            b'A'..=b'Z' | b'a'..=b'z' | b'0'..=b'9' | b'-' | b'_' | b'.' | b'~' => {
-                out.push(b as char);
-            }
-            _ => out.push_str(&format!("%{b:02X}")),
-        }
-    }
-    out
-}
-
-fn build_escaped_path(raw_path: &str) -> String {
-    let mut clean = if raw_path.starts_with('/') {
-        raw_path.to_string()
-    } else {
-        format!("/{raw_path}")
-    };
-    if clean.len() > 1 && clean.ends_with('/') {
-        clean.pop();
-    }
-    clean
-        .split('/')
-        .map(|seg| {
-            if seg.is_empty() {
-                String::new()
-            } else {
-                escape_rfc3986(seg)
-            }
-        })
-        .collect::<Vec<_>>()
-        .join("/")
-}
+// 注：原 escape_rfc3986 / build_escaped_path / build_signing_string / auth_headers /
+// httpdate_now 随 app 级密钥一起搬到了服务端签名服务
+// （daily-image-site-open/functions/loomy-sign），客户端不再需要它们。
 
 fn content_md5_b64(body: &str) -> String {
     if body.is_empty() {
@@ -116,90 +91,57 @@ fn content_md5_b64(body: &str) -> String {
     base64::engine::general_purpose::STANDARD.encode(dig)
 }
 
-/// Build CAccount signing string (9 segments, trailing `\n\n`).
-pub fn build_signing_string(
-    method: &str,
-    path: &str,
-    body: &str,
-    content_type: &str,
-    date: &str,
-    nonce: &str,
-) -> String {
-    let md5 = content_md5_b64(body);
-    [
-        method.to_ascii_uppercase(),
-        build_escaped_path(path),
-        String::new(),
-        md5,
-        content_type.to_string(),
-        date.to_string(),
-        nonce.to_string(),
-        String::new(),
-        String::new(),
-    ]
-    .join("\n")
+fn http_client() -> Result<reqwest::blocking::Client, String> {
+    reqwest::blocking::Client::builder()
+        .timeout(Duration::from_secs(HTTP_TIMEOUT_SECS))
+        .build()
+        .map_err(|e| e.to_string())
 }
 
-fn auth_headers(path: &str, body: &str) -> Result<Vec<(String, String)>, String> {
-    let date = httpdate_now();
-    let nonce = format!("{:x}-{:x}", now_ms(), std::process::id());
-    let content_type = "application/json";
-    let string_to_sign = build_signing_string("POST", path, body, content_type, &date, &nonce);
-    let mut mac = HmacSha1::new_from_slice(ACCESS_KEY_SECRET.as_bytes())
-        .map_err(|e| e.to_string())?;
-    mac.update(string_to_sign.as_bytes());
-    let sig = base64::engine::general_purpose::STANDARD.encode(mac.finalize().into_bytes());
-    let mut headers = vec![
-        (
-            "Authorization".into(),
-            format!("account {ACCESS_KEY_ID}:{sig}"),
-        ),
-        ("Date".into(), date),
-        ("Nonce".into(), nonce),
-        ("Content-Type".into(), content_type.into()),
-        ("Accept".into(), "application/json".into()),
-    ];
-    let md5 = content_md5_b64(body);
-    if !md5.is_empty() {
-        headers.push(("Content-MD5".into(), md5));
+/// 签名服务地址（可用环境变量覆盖，便于本地联调）。
+fn sign_base() -> String {
+    std::env::var("ONETONE_LOOMY_SIGN_BASE")
+        .ok()
+        .map(|v| v.trim().trim_end_matches('/').to_string())
+        .filter(|v| !v.is_empty())
+        .unwrap_or_else(|| SIGN_BASE.to_string())
+}
+/// 向签名服务换取一组签好的请求头。
+///
+/// 只发 path 与 body 的 Content-MD5 指纹 —— 服务端拿不到 body，
+/// 因此看不到手机号与验证码；app 级密钥只在服务端，客户端不持有。
+fn fetch_signed_headers(path: &str, content_md5: &str) -> Result<Vec<(String, String)>, String> {
+    let client = http_client()?;
+    let payload = json!({ "path": path, "contentMd5": content_md5 });
+    let resp = client
+        .post(sign_base())
+        .header("Content-Type", "application/json")
+        .header("X-Loomy-Sign", "1")
+        .body(serde_json::to_string(&payload).map_err(|e| e.to_string())?)
+        .send()
+        .map_err(|e| format!("sign_unreachable: {e}"))?;
+    let status = resp.status();
+    let text = resp.text().map_err(|e| e.to_string())?;
+    if !status.is_success() {
+        return Err(format!("sign_http_{status}: {}", trunc_err(&text)));
     }
-    Ok(headers)
-}
-
-fn httpdate_now() -> String {
-    // RFC 1123 UTC without chrono: use system time via Windows-friendly format.
-    // Prefer precise UTC via to_utc if available; fallback approximate is ok for nonce+date pair.
-    let secs = SystemTime::now()
-        .duration_since(UNIX_EPOCH)
-        .map(|d| d.as_secs())
-        .unwrap_or(0);
-    // Manual UTC formatting (good enough for CAccount Date header).
-    const DAYS: [&str; 7] = ["Thu", "Fri", "Sat", "Sun", "Mon", "Tue", "Wed"];
-    const MONTHS: [&str; 12] = [
-        "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
-    ];
-    // days since 1970-01-01 (Thu)
-    let days = (secs / 86_400) as usize;
-    let tod = secs % 86_400;
-    let hh = tod / 3600;
-    let mm = (tod % 3600) / 60;
-    let ss = tod % 60;
-    let weekday = DAYS[days % 7];
-    // civil from days — Howard Hinnant algorithm
-    let z = days as i64 + 719_468;
-    let era = if z >= 0 { z } else { z - 146_096 } / 146_097;
-    let doe = (z - era * 146_097) as u64;
-    let yoe = (doe - doe / 1460 + doe / 36524 - doe / 146_096) / 365;
-    let y = yoe as i64 + era * 400;
-    let doy = doe - (365 * yoe + yoe / 4 - yoe / 100);
-    let mp = (5 * doy + 2) / 153;
-    let d = doy - (153 * mp + 2) / 5 + 1;
-    let m = if mp < 10 { mp + 3 } else { mp - 9 };
-    let y = if m <= 2 { y + 1 } else { y };
-    format!(
-        "{weekday}, {d:02} {} {y} {hh:02}:{mm:02}:{ss:02} GMT",
-        MONTHS[(m as usize).saturating_sub(1).min(11)]
-    )
+    let parsed: Value = serde_json::from_str(&text).map_err(|e| e.to_string())?;
+    if parsed.get("ok").and_then(|v| v.as_bool()) != Some(true) {
+        let msg = parsed
+            .get("error")
+            .and_then(|e| e.as_str())
+            .unwrap_or("sign_failed");
+        return Err(format!("sign_failed: {msg}"));
+    }
+    let map = parsed
+        .get("headers")
+        .and_then(|h| h.as_object())
+        .ok_or("sign_headers_missing")?;
+    let mut out = Vec::new();
+    for (k, v) in map {
+        out.push((k.clone(), v.as_str().unwrap_or_default().to_string()));
+    }
+    Ok(out)
 }
 
 fn build_account_body(param: Value) -> Value {
@@ -219,11 +161,11 @@ fn build_account_body(param: Value) -> Value {
 fn post_account(path: &str, param: Value) -> Result<Value, String> {
     let body_val = build_account_body(param);
     let body = serde_json::to_string(&body_val).map_err(|e| e.to_string())?;
-    let headers = auth_headers(path, &body)?;
-    let client = reqwest::blocking::Client::builder()
-        .timeout(Duration::from_secs(HTTP_TIMEOUT_SECS))
-        .build()
-        .map_err(|e| e.to_string())?;
+    // Content-MD5 客户端本地算 —— 签名服务只需要这个指纹就能签，
+    // 服务端因此看不到 body 里的手机号和验证码。
+    let content_md5 = content_md5_b64(&body);
+    let headers = fetch_signed_headers(path, &content_md5)?;
+    let client = http_client()?;
     let mut req = client.post(format!("{ACCOUNT_BASE}{path}")).body(body.clone());
     for (k, v) in headers {
         req = req.header(k, v);
@@ -357,18 +299,30 @@ pub fn sms_login(phone: &str, code: &str, msgid: &str) -> Result<Value, String> 
 mod tests {
     use super::*;
 
+    /// body 的 Content-MD5 必须与服务端签名服务算出的指纹一致。
+    /// 这个向量同时被 tools/test-loomy-sign.mjs 的黄金向量钉住 ——
+    /// 两边任何一边改了 body 形状或 md5 编码，这个套件就会红。
     #[test]
-    fn signing_string_ends_with_double_newline() {
-        let s = build_signing_string(
-            "POST",
-            "/login/phone/sendMsgCode",
-            "{\"a\":1}",
-            "application/json",
-            "Wed, 01 Jan 2020 00:00:00 GMT",
-            "nonce-1",
+    fn content_md5_matches_golden_vector() {
+        let body = concat!(
+            r#"{"base":{"appid":"GM3LOOMY","devid":"web","modelid":"Web","traceid":"18f3a2b1c4d5e6f7","#,
+            r#""ua":"Loomy|Desktop|Electron|macOS","version":"1.0.0"},"#,
+            r#""param":{"ccode":"86","expire":300,"phone":"13800138000"}}"#
         );
-        assert!(s.ends_with("\n\n"), "must end with two newlines: {s:?}");
-        assert!(s.starts_with("POST\n/login/phone/sendMsgCode\n"));
+        assert_eq!(content_md5_b64(body), "54Gs1n0+8CWYC3LlbS4Aow==");
+    }
+
+    /// 上游请求体的 app 身份字段不能被随手改掉。
+    #[test]
+    fn account_body_shape_is_stable() {
+        let val = build_account_body(json!({ "ccode": "86", "phone": "13800138000", "expire": 300 }));
+        assert_eq!(val["base"]["appid"], APP_ID);
+        assert_eq!(val["base"]["modelid"], "Web");
+        assert_eq!(val["base"]["version"], "1.0.0");
+        assert_eq!(val["base"]["devid"], "web");
+        assert_eq!(val["base"]["ua"], "Loomy|Desktop|Electron|macOS");
+        assert_eq!(val["param"]["ccode"], "86");
+        assert_eq!(val["param"]["phone"], "13800138000");
     }
 
     #[test]
