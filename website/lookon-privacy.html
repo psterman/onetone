@@ -1,0 +1,331 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN" class="dark scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#000000">
+  <style>html,body{background:#000;color-scheme:dark}</style>
+  <script src="js/theme-init.js"></script>
+  <title>隐私政策 — 过目 Lookon</title>
+  <meta name="description" content="过目 Lookon（Chrome 扩展）隐私政策：侧栏 AI 阅读扩展，无自建服务器，页面正文只发往你选定的模型通道。">
+  <link rel="canonical" href="https://www.onetone.app/lookon-privacy.html">
+  <link rel="icon" href="assets/logo.png" type="image/png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" media="print" onload="this.media='all'">
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap"></noscript>
+  <link rel="stylesheet" href="css/tailwind.built.css">
+  <script defer src="https://unpkg.com/@phosphor-icons/web"></script>
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/shell.css?v=20260826h">
+  <!-- 本页专属排版：表格 / 长列表 / 引用块。样式只作用在本页，不动任何共享 CSS。 -->
+  <style>
+    .lookon-doc h2 { font-size: 1.25rem; margin: 2rem 0 0.75rem; }
+    .lookon-doc h3 { font-size: 1rem; margin: 1.5rem 0 0.5rem; }
+    .lookon-doc p { margin: 0 0 1rem; line-height: 1.75; }
+    .lookon-doc ul, .lookon-doc ol { margin: 0 0 1rem; padding-left: 1.25rem; line-height: 1.75; }
+    .lookon-doc li { margin: 0.25rem 0; }
+    .lookon-doc li > ul, .lookon-doc li > ol { margin: 0.25rem 0 0.5rem; }
+    .lookon-doc blockquote {
+      margin: 0 0 1.25rem; padding: 0.75rem 1rem;
+      border-left: 3px solid rgba(255, 255, 255, 0.15);
+      background: rgba(255, 255, 255, 0.04);
+      font-size: 0.875rem; line-height: 1.7;
+    }
+    .lookon-doc .table-wrap { overflow-x: auto; margin: 0 0 1.25rem; -webkit-overflow-scrolling: touch; }
+    .lookon-doc table.doc-table { width: 100%; border-collapse: collapse; font-size: 0.875rem; }
+    .lookon-doc table.doc-table th,
+    .lookon-doc table.doc-table td {
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      padding: 0.5rem 0.625rem;
+      text-align: left;
+      vertical-align: top;
+      line-height: 1.6;
+    }
+    .lookon-doc table.doc-table th { color: #fff; background: rgba(255, 255, 255, 0.06); font-weight: 600; }
+  </style>
+</head>
+<body class="antialiased" data-page="lookon-privacy">
+<header class="site-header">
+  <div class="site-header-inner">
+    <a class="site-brand" href="index.html">
+      <img class="brand-mark" src="assets/logo.png" alt="" width="24" height="24">
+      <span data-i18n="siteName">一声 OneTone</span>
+    </a>
+    <nav class="site-nav" aria-label="Main">
+      <a href="index.html" data-nav="home"><i class="ph ph-house site-nav-icon" aria-hidden="true"></i><span data-i18n="navHome">首页</span></a>
+      <a href="quickstart.html" data-nav="quickstart"><i class="ph ph-rocket-launch site-nav-icon" aria-hidden="true"></i><span data-i18n="navQuickstart">上手</span></a>
+      <div class="site-nav-scenes">
+        <button type="button" aria-expanded="false" aria-haspopup="true" data-nav="scenes">
+          <i class="ph ph-squares-four site-nav-icon" aria-hidden="true"></i>
+          <span data-i18n="navScenes">场景</span>
+          <i class="ph ph-caret-down" aria-hidden="true"></i>
+        </button>
+        <div class="site-nav-scenes-menu" role="menu">
+          <a href="quickstart.html#voice" role="menuitem"><i class="ph ph-microphone"></i><span data-i18n="navVoice">语音</span></a>
+          <a href="keys.html" role="menuitem"><i class="ph ph-keyboard"></i><span data-i18n="navKeys">按键</span></a>
+          <a href="vision.html" role="menuitem"><i class="ph ph-camera"></i><span data-i18n="navCamera">摄像头</span></a>
+          <a href="agent.html" role="menuitem"><i class="ph ph-squares-four"></i><span data-i18n="navSoftPad">SoftPad</span></a>
+        </div>
+      </div>
+      <a href="faq.html" data-nav="faq"><i class="ph ph-question site-nav-icon" aria-hidden="true"></i><span data-i18n="navFaq">帮助</span></a>
+      <a href="download.html" data-nav="download"><i class="ph ph-download-simple site-nav-icon" aria-hidden="true"></i><span data-i18n="navDownload">下载</span></a>
+    </nav>
+    <div class="site-header-actions">
+      <button type="button" class="lang-toggle" id="langToggle" data-i18n="langToggle">EN</button>
+      <button type="button" class="mobile-nav-toggle" id="mobileNavToggle" aria-label="菜单" aria-expanded="false">
+        <i class="ph ph-list text-xl"></i>
+      </button>
+    </div>
+  </div>
+</header>
+<div class="mobile-nav-panel" id="mobileNavPanel">
+  <a href="index.html" data-nav="home"><i class="ph ph-house site-nav-icon" aria-hidden="true"></i><span data-i18n="navHome">首页</span></a>
+  <a href="quickstart.html" data-nav="quickstart"><i class="ph ph-rocket-launch site-nav-icon" aria-hidden="true"></i><span data-i18n="navQuickstart">上手</span></a>
+  <span class="mobile-scenes-label" data-i18n="navScenes">场景</span>
+  <a href="quickstart.html#voice"><i class="ph ph-microphone site-nav-icon"></i><span data-i18n="navVoice">语音</span></a>
+  <a href="keys.html"><i class="ph ph-keyboard site-nav-icon"></i><span data-i18n="navKeys">按键</span></a>
+  <a href="vision.html"><i class="ph ph-camera site-nav-icon"></i><span data-i18n="navCamera">摄像头</span></a>
+  <a href="agent.html"><i class="ph ph-squares-four site-nav-icon"></i><span data-i18n="navSoftPad">SoftPad</span></a>
+  <a href="faq.html"><i class="ph ph-question site-nav-icon"></i><span data-i18n="navFaq">帮助</span></a>
+  <a href="download.html"><i class="ph ph-download-simple site-nav-icon"></i><span data-i18n="navDownload">下载</span></a>
+</div>
+<main class="page-main max-w-2xl mx-auto px-6 pb-16 prose-dark">
+  <div class="lookon-doc" data-lang-content="zh">
+    <h1 class="text-3xl font-bold text-white mb-4">过目 Lookon（Chrome 扩展）隐私政策</h1>
+    <p><strong>适用产品</strong>：过目 Lookon —— Chrome 应用商店上的 Chrome 扩展（Manifest V3）<br><strong>最近更新</strong>：2026-11-22<br><strong>扩展版本</strong>：0.10.0</p>
+    <blockquote>本政策适用于过目 Lookon 这个 Chrome 扩展。它与「过目站」（my.onetone.app）和「一声 OneTone」桌面端<br>是不同产品：桌面端的隐私政策见 <a href="https://www.onetone.app/privacy" class="text-mac-accent">www.onetone.app/privacy</a>。</blockquote>
+    <h2>一句话</h2>
+    <p>过目是一个<strong>侧栏 AI 阅读扩展</strong>：你打开侧栏，它读<strong>你当前正在看的那一个页面</strong>的正文，送到<strong>你自己选定的模型通道</strong>做总结/解读，回复显示在侧栏里。</p>
+    <p><strong>扩展没有自建服务器，不向开发者发送任何数据。</strong> 你打开侧栏时，页面正文只会发往你启用的那一个模型通道（Kimi / WorkBuddy / 小浣熊 / OpenCode Zen / Kilo 公共 / Pollinations 公共），或者完全不联网（Chrome 本机 AI）。</p>
+    <h2>1. 扩展会读取什么</h2>
+    <div class="table-wrap">
+    <table class="doc-table">
+    <thead><tr>
+    <th>数据</th>
+    <th>具体内容</th>
+    <th>什么时候读</th>
+    </tr></thead>
+    <tbody>
+    <tr>
+    <td>当前页正文</td>
+    <td>当前活动标签页的可见文本（<code>document.body.innerText</code>）、页面标题、页面 URL</td>
+    <td>见下方第 2 节</td>
+    </tr>
+    <tr>
+    <td>登录凭据</td>
+    <td>OAuth 的 access token / refresh token、短信登录得到的会话凭据</td>
+    <td>你点击「连接/登录」时</td>
+    </tr>
+    <tr>
+    <td>你的偏好</td>
+    <td>提示词模板、所选通道与模型、剪藏内容</td>
+    <td>你在设置里改的时候</td>
+    </tr>
+    <tr>
+    <td>模型回复</td>
+    <td>通道返回的文本</td>
+    <td>每次请求后</td>
+    </tr>
+    </tbody>
+    </table>
+    </div>
+    <p><strong>扩展不收集</strong>：浏览历史、书签、Cookie、密码表单内容、键盘输入、剪贴板、地理位置、身份信息、设备指纹、任何广告或统计标识。</p>
+    <h2>2. 什么时候会读当前页</h2>
+    <p>只有在你<strong>主动打开侧栏之后</strong>才会发生。侧栏关闭时，扩展不读任何页面。</p>
+    <p>侧栏打开期间：</p>
+    <ol>
+    <li><strong>每 4 秒</strong>刷新一次「当前活动标签页」的标题与正文，用来感知你切了页面或页面内容变了。</li>
+    <li><strong>自动「页面解读」</strong>在以下时机触发：切换标签页、当前页加载完成、或你手动点侧栏上的快捷芯片。
+    <ul>
+    <li>同一「标签页 + 同一 URL + 同一内容指纹」<strong>只跑一次</strong>，不会反复发。</li>
+    <li>页面正文过短、或没有启用任何通道时，<strong>不会触发</strong>。</li>
+    </ul></li>
+    <li><strong>手动动作</strong>：点「总结 / 要点 / 通俗讲 / 译成中文」或在输入框追问。</li>
+    <li><strong>右键菜单</strong>「用过目总结此页」「加入过目（本页摘要）」「加入过目（仅链接）」。</li>
+    <li><strong>过目阅读器站内</strong>「AI 阅读」：由过目站页面指定要读的 URL，扩展打开一个隐藏标签页读取该页正文，结果回传给页面。</li>
+    <li><strong>剪藏同步</strong>：你点右键菜单把当前页加入过目时，扩展先把它存在本机；等你在已登录的过目站打开时，再交给该页面。</li>
+    </ol>
+    <h3>一个重要的前提</h3>
+    <p><strong>在你没有启用任何模型通道之前</strong>，扩展只在本机读取正文，用来判断"要不要自动解读"，<strong>不会把任何内容发到网络</strong>。只有当你点了某个通道的「一键启用」或完成登录之后，页面正文才会发往那个通道。</p>
+    <h2>3. 数据去了哪里</h2>
+    <p>扩展<strong>只</strong>与你选定的通道通信。以下是全部出站目标：</p>
+    <div class="table-wrap">
+    <table class="doc-table">
+    <thead><tr>
+    <th>通道</th>
+    <th>出站主机</th>
+    <th>说明</th>
+    </tr></thead>
+    <tbody>
+    <tr>
+    <td>Kilo 公共通道</td>
+    <td><code>https://ai-gateway.kilo.ai</code></td>
+    <td>第三方免 API Key 公共服务</td>
+    </tr>
+    <tr>
+    <td>Pollinations 公共通道</td>
+    <td><code>https://text.pollinations.ai</code></td>
+    <td>第三方免 API Key 公共服务</td>
+    </tr>
+    <tr>
+    <td>Kimi 网页会员</td>
+    <td><code>https://www.kimi.com</code>、<code>https://kimi.moonshot.cn</code></td>
+    <td>你用 Kimi 账号登录后的会员对话</td>
+    </tr>
+    <tr>
+    <td>WorkBuddy（腾讯 CodeBuddy）</td>
+    <td><code>https://copilot.tencent.com</code></td>
+    <td>你完成 CodeBuddy 登录后</td>
+    </tr>
+    <tr>
+    <td>小浣熊（商汤）</td>
+    <td><code>https://xiaohuanxiong.com</code></td>
+    <td>微信扫码登录后</td>
+    </tr>
+    <tr>
+    <td>OpenCode Zen</td>
+    <td><code>https://opencode.ai</code>、<code>https://console.opencode.ai</code></td>
+    <td>设备登录授权后</td>
+    </tr>
+    <tr>
+    <td>Chrome 本机 AI</td>
+    <td><strong>无网络请求</strong></td>
+    <td>Gemini Nano 完全在本机运行</td>
+    </tr>
+    </tbody>
+    </table>
+    </div>
+    <h3>扩展不发送数据的地方</h3>
+    <ul>
+    <li><strong>不发送</strong>给你（开发者）。扩展没有统计、没有埋点、没有遥测、没有崩溃上报、没有后端。</li>
+    <li><strong>不主动</strong>向 <code>my.onetone.app</code>（过目站）发起任何请求。扩展与过目阅读器之间只通过页面内的 <code>postMessage</code> 通信。</li>
+    <li>有一处需要说清楚：<strong>剪藏（clip）</strong>。你点右键菜单「加入过目」时，扩展会把标题、链接和（如果你选的）本页摘要<strong>先存在本机扩展存储</strong>里，工具栏图标上会出现一个待同步角标。当你在<strong>已登录过目账号</strong>的状态下打开过目站时，扩展才会把这些剪藏内容交给该页面；<strong>过目站随后怎么处理、是否上传到它自己的服务器，适用过目站自己的隐私政策</strong>，与本扩展无关。扩展本身不会替你把内容传到任何地方。</li>
+    <li>不会把 A 页的内容发到 B 页。剪藏只存在本机扩展存储里（上限 40 条）。</li>
+    </ul>
+    <h3>一个需要单独说明的技术细节</h3>
+    <p>启用 <strong>WorkBuddy</strong> 通道时，扩展会用 Chrome 的 <code>declarativeNetRequest</code> API，<strong>仅对 <code>copilot.tencent.com</code> 这一个域名</strong>，把请求的 <code>User-Agent</code> 头改成一个标识为 CodeBuddy CLI 的字符串，以便复用该服务的官方接口。这条规则不影响其他任何网站，也不涉及其他请求头。</p>
+    <h2>4. 数据存在哪、多久</h2>
+    <ul>
+    <li><strong>全部在本机</strong>，存在 Chrome 扩展存储（<code>chrome.storage.local</code>）里：登录 token、偏好设置、剪藏内容。</li>
+    <li>只有少量<strong>非敏感偏好</strong>（比如提示词模板、界面设置）会同步到你的 Chrome 账号（<code>chrome.storage.sync</code>）。<strong>token 和剪藏内容不会同步。</strong></li>
+    <li>扩展不写 Cookie，不写浏览历史。</li>
+    <li><strong>卸载扩展 = 全部删除。</strong> 卸载后本机存储的 token 与剪藏一并清除；Chrome 账号里同步过的那几条偏好需要你手动在 <code>chrome://extensions</code> 的「同步」开关里关掉。</li>
+    </ul>
+    <h2>5. 第三方通道</h2>
+    <p>当你启用某个通道时，页面正文会经过那个通道的服务器，并适用<strong>它自己的</strong>隐私政策与用户协议：</p>
+    <ul>
+    <li><strong>Kilo 公共通道</strong>、<strong>Pollinations 公共通道</strong> 是第三方提供的<strong>免费公共通道</strong>，不是过目（也不是 Kimi）提供的服务。它们是免 API Key 的公共服务，稳定性、可用性与数据处理方式由第三方决定。</li>
+    <li><strong>Kimi / WorkBuddy / 小浣熊 / OpenCode Zen</strong> 的通道调用的是各自官方服务的接口，你使用它们需要遵守各自的服务条款。</li>
+    <li>你随时可以在侧栏里断开某个通道（点通道上的关闭按钮）。</li>
+    </ul>
+    <p><strong>如果你不希望任何内容离开本机</strong>，只用「Chrome 本机 AI」通道即可 —— 那条通道完全离线。</p>
+    <h2>6. 权限说明</h2>
+    <div class="table-wrap">
+    <table class="doc-table">
+    <thead><tr>
+    <th>权限</th>
+    <th>用途</th>
+    </tr></thead>
+    <tbody>
+    <tr>
+    <td><code>https://*/*</code></td>
+    <td>读取你当前正在看的网页正文用于总结 —— 这是扩展的核心功能</td>
+    </tr>
+    <tr>
+    <td><code>tabs</code></td>
+    <td>读当前活动标签的 URL（浏览器受限页面无法读到 URL）</td>
+    </tr>
+    <tr>
+    <td><code>scripting</code></td>
+    <td>把读取正文的脚本注入当前页</td>
+    </tr>
+    <tr>
+    <td><code>storage</code></td>
+    <td>在本机保存 token、偏好与剪藏</td>
+    </tr>
+    <tr>
+    <td><code>sidePanel</code></td>
+    <td>在 Chrome 右侧栏显示扩展界面</td>
+    </tr>
+    <tr>
+    <td><code>activeTab</code></td>
+    <td>你点击工具栏图标时，临时访问当前页</td>
+    </tr>
+    <tr>
+    <td><code>contextMenus</code></td>
+    <td>提供「用过目总结此页」右键菜单</td>
+    </tr>
+    <tr>
+    <td><code>declarativeNetRequestWithHostAccess</code></td>
+    <td>仅用于 WorkBuddy 通道的单域名 User-Agent 规则</td>
+    </tr>
+    <tr>
+    <td>指定域名</td>
+    <td>Kimi、过目站、以及上表列出的各模型通道主机 —— 扩展只会访问这些域名</td>
+    </tr>
+    </tbody>
+    </table>
+    </div>
+    <h2>7. 你的控制权</h2>
+    <ul>
+    <li><strong>关闭侧栏</strong> → 立即停止读取页面。</li>
+    <li><strong>断开通道</strong> → 侧栏里点通道上的关闭按钮；之后正文不会再发往该通道。</li>
+    <li><strong>关掉自动解读</strong> → 在侧栏设置里关掉「打开侧栏时自动页面解读」。</li>
+    <li><strong>清数据</strong> → <code>chrome://extensions</code> → 过目 → 「详细信息」→ 清除扩展数据。</li>
+    <li><strong>卸载</strong> → 彻底移除扩展与本机存储的全部内容。</li>
+    </ul>
+    <h2>8. 儿童</h2>
+    <p>过目是通用型效率工具，不面向 13 岁以下儿童。</p>
+    <h2>9. 政策变更</h2>
+    <p>政策如有实质变更（例如新增通道、改变数据流向），会随扩展版本更新同步更新本页日期，并在扩展的更新说明里注明。</p>
+    <h2>10. 联系我们</h2>
+    <ul>
+    <li>问题反馈：<a href="https://github.com/psterman/onetone/issues">https://github.com/psterman/onetone/issues</a></li>
+    <li>过目站：<a href="https://my.onetone.app/">https://my.onetone.app/</a></li>
+    <li>一声 OneTone 官网：<a href="https://www.onetone.app/">https://www.onetone.app/</a></li>
+    </ul>
+  </div>
+  <div class="lookon-doc" data-lang-content="en">
+    <h1 class="text-3xl font-bold text-white mb-4">Privacy Policy — Lookon Chrome Extension</h1>
+    <p class="mb-4">Lookon is a Chrome side-panel AI reading extension (Manifest V3). It reads the visible text of the page you are currently looking at and sends it only to the model channel you picked — Kimi, WorkBuddy, 小浣熊, OpenCode Zen, Kilo public, or Pollinations public — or not at all, when you use Chrome's on-device AI.</p>
+    <p class="mb-4">The extension has no server of its own and sends nothing to the developer. Page text is read only after you open the side panel, and nothing leaves the device until you enable a channel or sign in. Tokens, preferences and clippings are stored locally in <code>chrome.storage.local</code>; only a few non-sensitive preferences sync to your Chrome account, and saved clips are handed to the Lookon site only while you are signed in there. Uninstalling the extension removes all of it.</p>
+    <p class="mb-4">The authoritative version of this policy is the Chinese text on this page. Switch the language toggle to 中文 to read it in full, or read its source file: <a href="https://github.com/psterman/onetone/blob/main/docs/lookon-privacy.md" class="text-mac-accent">docs/lookon-privacy.md</a></p>
+  </div>
+</main>
+<section id="site-download-cta" class="site-download-cta" aria-label="Download" data-section="5">
+  <div class="site-download-cta-inner">
+    <h2 class="site-download-cta-title" data-i18n="ctaBannerTitle">立即试用一声。</h2>
+    <a class="site-download-cta-btn" href="download.html">
+      <span data-i18n="ctaBannerBtn">下载 Windows 版本</span>
+      <i class="ph ph-download-simple" aria-hidden="true"></i>
+    </a>
+  </div>
+</section>
+<footer class="site-footer">
+  <div class="site-footer-inner">
+    <span data-i18n="footerCopy">© 2026 一声 OneTone</span>
+        <nav class="site-footer-features" aria-label="Features">
+      <span class="site-footer-features-label" data-i18n="footerFeatures">功能</span>
+      <a href="quickstart.html#voice" data-i18n="navVoice">语音</a>
+      <a href="keys.html" data-i18n="navKeys">按键</a>
+      <a href="vision.html" data-i18n="navCamera">摄像头</a>
+      <a href="agent.html" data-i18n="navSoftPad">SoftPad</a>
+    </nav>
+<nav>
+      <a href="changelog.html" data-i18n="footerChangelog">更新日志</a>
+      <a href="privacy.html" data-i18n="footerPrivacy">隐私政策</a>
+      <a href="terms.html" data-i18n="footerTerms">服务条款</a>
+      <a href="lookon-privacy.html"><span data-lang-content="zh">过目 Lookon 隐私政策</span><span data-lang-content="en">Lookon Extension Privacy</span></a>
+      <a href="https://github.com/psterman/onetone" target="_blank" rel="noopener noreferrer" data-i18n="footerGithub">GitHub</a>
+      <a href="https://github.com/psterman/onetone/issues/new?template=bug_report.yml" data-i18n="footerReport">反馈问题</a>
+      <a href="support.html" data-i18n="footerSupport">支持项目</a>
+    </nav>
+  </div>
+</footer>
+<script src="js/shell.js"></script>
+  <script src="js/i18n-bundles/core.js?v=20260928b"></script>
+  <script src="js/i18n-bundles/misc.js?v=20260928b"></script>
+  <script src="js/i18n.js?v=20260928b"></script>
+</body>
+</html>
