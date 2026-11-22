@@ -122,3 +122,6 @@ daily-image-site/
 
 # open-source export of daily-image-site (separate repo, not part of onetone)
 daily-image-site-open/
+
+# 本机凭据：YouTube OAuth 客户端与 token（scripts/upload-youtube.mjs 用）
+.secrets/
