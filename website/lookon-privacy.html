@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="zh-CN" class="dark scroll-smooth">
 <head>
   <meta charset="UTF-8">
@@ -7,7 +7,7 @@
   <style>html,body{background:#000;color-scheme:dark}</style>
   <script src="js/theme-init.js"></script>
   <title>隐私政策 — 过目 Lookon</title>
-  <meta name="description" content="过目 Lookon（Chrome 扩展）隐私政策：侧栏 AI 阅读扩展，无自建服务器，页面正文只发往你选定的模型通道。">
+  <meta name="description" content="过目 Lookon（Chrome 扩展）隐私政策 v0.10.30：侧栏 AI 阅读；跟随解读、Jina、公共备用与过目站联动默认关闭；正文与提示发往你选定的第三方 AI，遵守 Chrome Web Store Limited Use。">
   <link rel="canonical" href="https://www.onetone.app/lookon-privacy.html">
   <link rel="icon" href="assets/logo.png" type="image/png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -93,204 +93,162 @@
 <main class="page-main max-w-2xl mx-auto px-6 pb-16 prose-dark">
   <div class="lookon-doc" data-lang-content="zh">
     <h1 class="text-3xl font-bold text-white mb-4">过目 Lookon（Chrome 扩展）隐私政策</h1>
-    <p><strong>适用产品</strong>：过目 Lookon —— Chrome 应用商店上的 Chrome 扩展（Manifest V3）<br><strong>最近更新</strong>：2026-11-22<br><strong>扩展版本</strong>：0.10.0</p>
-    <blockquote>本政策适用于过目 Lookon 这个 Chrome 扩展。它与「过目站」（my.onetone.app）和「一声 OneTone」桌面端<br>是不同产品：桌面端的隐私政策见 <a href="https://www.onetone.app/privacy" class="text-mac-accent">www.onetone.app/privacy</a>。</blockquote>
+    <p><strong>适用产品</strong>：过目 Lookon —— Chrome 应用商店上的 Chrome 扩展（Manifest V3）<br><strong>最近更新</strong>：2026-11-24<br><strong>扩展版本</strong>：0.10.30</p>
+    <blockquote>本政策适用于过目 Lookon 这个 Chrome 扩展。它与「过目站」（my.onetone.app）和「一声 OneTone」桌面端是不同产品：桌面端的隐私政策见 <a href="https://www.onetone.app/privacy" class="text-mac-accent">www.onetone.app/privacy</a>。过目站与本扩展由同一开发者维护；扩展侧与过目站交接的数据流见第 3.1 节。</blockquote>
+    <p>本扩展对从 Chrome API 获得的信息的使用将遵守 <a href="https://developer.chrome.com/docs/webstore/program-policies/user-data" class="text-mac-accent">Chrome Web Store 用户数据政策</a>，包括 Limited Use 要求。扩展<strong>不出售</strong>用户数据；除为提供本政策已披露功能所必需的传输外，不向第三方出售或转移用户数据，也不将用户数据用于授信评估、个性化广告或与网页阅读／解读无关的目的。</p>
+
     <h2>一句话</h2>
-    <p>过目是一个<strong>侧栏 AI 阅读扩展</strong>：你打开侧栏，它读<strong>你当前正在看的那一个页面</strong>的正文，送到<strong>你自己选定的模型通道</strong>做总结/解读，回复显示在侧栏里。</p>
-    <p><strong>扩展没有自建服务器，不向开发者发送任何数据。</strong> 你打开侧栏时，页面正文只会发往你启用的那一个模型通道（Kimi / WorkBuddy / 小浣熊 / OpenCode Zen / Kilo 公共 / Pollinations 公共），或者完全不联网（Chrome 本机 AI）。</p>
-    <h2>1. 扩展会读取什么</h2>
+    <p>过目 Lookon 是一款 Chrome 侧栏 AI 阅读扩展。你主动发起总结、解读、翻译或追问时，扩展会读取完成请求所需的页面内容，并发送至你选择的第三方 AI 服务（当前可选：Kimi、WorkBuddy／CodeBuddy、小浣熊、OpenCode Zen、Kilo 公共、Pollinations 公共）。跟随解读默认关闭；开启并确认后，可按设置自动处理当前页面。公共通道自动备用默认关闭；启用后，若当前选用 Kilo，约 6 秒后可能与 Pollinations <strong>并行竞速</strong>，且在 Kilo 返回 401／403 时会 <strong>串行回落</strong>到 Pollinations——相关请求内容可能发往 Pollinations。</p>
+    <p><strong>扩展没有自建后端</strong>，也不会把 AI 解读用的页面正文发给开发者用于广告、再销售或无关分析。当前版本<strong>不提供</strong>本机 Gemini／Chrome 内置 Nano 作为可选通道。</p>
+
+    <h2>1. 扩展会处理什么</h2>
     <div class="table-wrap">
     <table class="doc-table">
-    <thead><tr>
-    <th>数据</th>
-    <th>具体内容</th>
-    <th>什么时候读</th>
-    </tr></thead>
+    <thead><tr><th>数据</th><th>具体内容</th><th>什么时候处理</th></tr></thead>
     <tbody>
-    <tr>
-    <td>当前页正文</td>
-    <td>当前活动标签页的可见文本（<code>document.body.innerText</code>）、页面标题、页面 URL</td>
-    <td>见下方第 2 节</td>
-    </tr>
-    <tr>
-    <td>登录凭据</td>
-    <td>OAuth 的 access token / refresh token、短信登录得到的会话凭据</td>
-    <td>你点击「连接/登录」时</td>
-    </tr>
-    <tr>
-    <td>你的偏好</td>
-    <td>提示词模板、所选通道与模型、剪藏内容</td>
-    <td>你在设置里改的时候</td>
-    </tr>
-    <tr>
-    <td>模型回复</td>
-    <td>通道返回的文本</td>
-    <td>每次请求后</td>
-    </tr>
+    <tr><td>当前页内容</td><td>可见文本、标题、页面 URL（及抽文时可能的渲染 HTML 片段）</td><td>见第 2 节</td></tr>
+    <tr><td>用户提示</td><td>侧栏追问、快捷芯片对应的提示，或过目站发起的 <code>messages[]</code>／question</td><td>你主动提问或站内 AI 阅读时</td></tr>
+    <tr><td>登录凭据</td><td>OAuth access／refresh token、短信或设备登录会话（按通道不同）</td><td>连接／登录／开通及会话刷新时</td></tr>
+    <tr><td>偏好</td><td>提示词模板、所选通道与模型、跟随解读／Jina／公共备用／过目站联动等开关</td><td>你在设置里改的时候</td></tr>
+    <tr><td>剪藏</td><td>标题、链接、可选摘要</td><td>你主动「加入过目」时</td></tr>
+    <tr><td>模型回复</td><td>通道返回的文本</td><td>每次请求后（显示在侧栏，或经桥回传过目站）</td></tr>
     </tbody>
     </table>
     </div>
-    <p><strong>扩展不收集</strong>：浏览历史、书签、Cookie、密码表单内容、键盘输入、剪贴板、地理位置、身份信息、设备指纹、任何广告或统计标识。</p>
-    <h2>2. 什么时候会读当前页</h2>
-    <p>只有在你<strong>主动打开侧栏之后</strong>才会发生。侧栏关闭时，扩展不读任何页面。</p>
-    <p>侧栏打开期间：</p>
+    <p>扩展<strong>不建立</strong>浏览历史档案，<strong>不做</strong>广告画像或使用行为统计，也<strong>不主动扫描</strong>与阅读／解读无关的数据。扩展<strong>不主动读取</strong>书签、Cookie、密码表单字段、剪贴板、地理位置或设备指纹。</p>
+    <p>你选择解读的网页以及主动提交的提问<strong>可能包含</strong>姓名、联系方式、账号标识或其他个人信息，也可能包含邮件／聊天等<strong>个人通信</strong>内容；这些内容会作为请求的一部分交由你所选的 AI 服务处理。</p>
+
+    <h2>2. 什么时候会读页面</h2>
+    <p>默认<strong>不会</strong>仅因你打开网页或切换标签页而提取正文并发起 AI 解读。正文读取可由以下情形触发：</p>
     <ol>
-    <li><strong>每 4 秒</strong>刷新一次「当前活动标签页」的标题与正文，用来感知你切了页面或页面内容变了。</li>
-    <li><strong>自动「页面解读」</strong>在以下时机触发：切换标签页、当前页加载完成、或你手动点侧栏上的快捷芯片。
-    <ul>
-    <li>同一「标签页 + 同一 URL + 同一内容指纹」<strong>只跑一次</strong>，不会反复发。</li>
-    <li>页面正文过短、或没有启用任何通道时，<strong>不会触发</strong>。</li>
-    </ul></li>
-    <li><strong>手动动作</strong>：点「总结 / 要点 / 通俗讲 / 译成中文」或在输入框追问。</li>
-    <li><strong>右键菜单</strong>「用过目总结此页」「加入过目（本页摘要）」「加入过目（仅链接）」。</li>
-    <li><strong>过目阅读器站内</strong>「AI 阅读」：由过目站页面指定要读的 URL，扩展打开一个隐藏标签页读取该页正文，结果回传给页面。</li>
-    <li><strong>剪藏同步</strong>：你点右键菜单把当前页加入过目时，扩展先把它存在本机；等你在已登录的过目站打开时，再交给该页面。</li>
+    <li><strong>手动解读</strong>：在侧栏点「总结／要点／通俗讲／译成中文」或输入追问。</li>
+    <li><strong>右键菜单</strong>：「用 Lookon 解读此页」（可不先打开侧栏）；开启「过目站联动」后另有「加入过目」等。</li>
+    <li><strong>跟随解读</strong>（默认关闭）：在设置中显式开启并确认披露后，侧栏打开期间切换标签页或当前页加载完成时读正文并解读。同一「标签页 + URL + 内容指纹」只跑一次；正文过短或未开通通道时不触发；切页会取消尚未发出的自动任务。</li>
+    <li><strong>过目站阅读请求</strong>（需先开启并授权「过目站联动」）：站内「AI 阅读」指定 URL；扩展在已授权站点上静默读取，或（若你允许）用 Jina，必要时后台打开隐藏标签页读 DOM；抽取结果与模型回复经桥接回传发起页。</li>
     </ol>
-    <h3>一个重要的前提</h3>
-    <p><strong>在你没有启用任何模型通道之前</strong>，扩展只在本机读取正文，用来判断"要不要自动解读"，<strong>不会把任何内容发到网络</strong>。只有当你点了某个通道的「一键启用」或完成登录之后，页面正文才会发往那个通道。</p>
+    <p>侧栏打开期间，扩展约每 4 秒只刷新当前活动标签的<strong>标题与 URL</strong>（不读正文），用于感知切页。</p>
+    <p><strong>关闭侧栏</strong>会停止侧栏的跟随读取与侧栏轮询，但<strong>不等同于</strong>关闭过目站联动、撤销站点主机权限，或停止已授权的站内抽文／剪藏交接。你可以分别关闭相关开关或撤销权限。</p>
+    <p><strong>前提</strong>：未启用任何模型通道前，扩展不会把正文发到网络做 AI 解读。启用通道并主动解读（或开启跟随解读／站内 AI 阅读）后，完成请求所需的内容才会发往相应接收方。</p>
+
     <h2>3. 数据去了哪里</h2>
-    <p>扩展<strong>只</strong>与你选定的通道通信。以下是全部出站目标：</p>
+    <p>扩展只与你选定的通道、可选的 Jina，以及（启用联动时）过目站通信。出站内容分两类：</p>
+    <ul>
+    <li><strong>内容数据</strong>：标题、正文／可见文本、用户提示或追问、<code>messages[]</code>（站内 AI 阅读时）、以及回传给你的模型回复。</li>
+    <li><strong>认证数据</strong>：各通道 token／会话凭据——保存在本机扩展存储；在登录、鉴权或刷新会话时，会将<strong>必要凭据</strong>发送至<strong>对应通道</strong>的服务（不是「从不发送」）。</li>
+    </ul>
     <div class="table-wrap">
     <table class="doc-table">
-    <thead><tr>
-    <th>通道</th>
-    <th>出站主机</th>
-    <th>说明</th>
-    </tr></thead>
+    <thead><tr><th>接收方</th><th>出站主机</th><th>可能发送的内容</th><th>对方政策／说明</th></tr></thead>
     <tbody>
-    <tr>
-    <td>Kilo 公共通道</td>
-    <td><code>https://ai-gateway.kilo.ai</code></td>
-    <td>第三方免 API Key 公共服务</td>
-    </tr>
-    <tr>
-    <td>Pollinations 公共通道</td>
-    <td><code>https://text.pollinations.ai</code></td>
-    <td>第三方免 API Key 公共服务</td>
-    </tr>
-    <tr>
-    <td>Kimi 网页会员</td>
-    <td><code>https://www.kimi.com</code>、<code>https://kimi.moonshot.cn</code></td>
-    <td>你用 Kimi 账号登录后的会员对话</td>
-    </tr>
-    <tr>
-    <td>WorkBuddy（腾讯 CodeBuddy）</td>
-    <td><code>https://copilot.tencent.com</code></td>
-    <td>你完成 CodeBuddy 登录后</td>
-    </tr>
-    <tr>
-    <td>小浣熊（商汤）</td>
-    <td><code>https://xiaohuanxiong.com</code></td>
-    <td>微信扫码登录后</td>
-    </tr>
-    <tr>
-    <td>OpenCode Zen</td>
-    <td><code>https://opencode.ai</code>、<code>https://console.opencode.ai</code></td>
-    <td>设备登录授权后</td>
-    </tr>
-    <tr>
-    <td>Chrome 本机 AI</td>
-    <td><strong>无网络请求</strong></td>
-    <td>Gemini Nano 完全在本机运行</td>
-    </tr>
+    <tr><td>Kimi（月之暗面）</td><td><code>kimi.com</code>、<code>kimi.moonshot.cn</code></td><td>内容数据；登录／同步／刷新时的认证数据</td><td><a href="https://kimi.moonshot.cn/" class="text-mac-accent">服务商站点</a>（非专用隐私页直链）</td></tr>
+    <tr><td>WorkBuddy／CodeBuddy</td><td><code>copilot.tencent.com</code></td><td>同上</td><td><a href="https://privacy.qq.com/" class="text-mac-accent">privacy.qq.com</a></td></tr>
+    <tr><td>小浣熊（商汤）</td><td><code>xiaohuanxiong.com</code></td><td>同上</td><td><a href="https://www.sensetime.com/cn/privacy" class="text-mac-accent">sensetime.com/cn/privacy</a></td></tr>
+    <tr><td>OpenCode Zen</td><td><code>opencode.ai</code>、<code>console.opencode.ai</code></td><td>同上</td><td><a href="https://opencode.ai/" class="text-mac-accent">服务商站点</a>（非专用隐私页直链）</td></tr>
+    <tr><td>Kilo 公共通道</td><td><code>ai-gateway.kilo.ai</code></td><td>内容数据（第三方免 Key 公共服务）</td><td><a href="https://kilo.ai/" class="text-mac-accent">服务商站点</a>（非专用隐私页直链）</td></tr>
+    <tr><td>Pollinations 公共通道</td><td><code>text.pollinations.ai</code> 等</td><td>内容数据；你选用该通道时，或启用公共备用且触发并行／401–403 回落时</td><td><a href="https://pollinations.ai/" class="text-mac-accent">服务商站点</a>（非专用隐私页直链）</td></tr>
+    <tr><td>Jina Reader（可选）</td><td><code>r.jina.ai</code></td><td>仅清理敏感／追踪参数后的文章 URL</td><td><a href="https://jina.ai/legal/" class="text-mac-accent">jina.ai/legal</a></td></tr>
+    <tr><td>过目站（同一开发者）</td><td>不主动 HTTP；经页面 <code>postMessage</code></td><td>见第 3.1 节（剪藏 + 站内 AI 阅读）</td><td>本页第 3.1 节</td></tr>
     </tbody>
     </table>
     </div>
-    <h3>扩展不发送数据的地方</h3>
+
+    <h3>3.1 过目站数据（同一开发者）</h3>
+    <p>「过目站联动」默认关闭。开启并授予 <code>my.onetone.app</code>／<code>onetone.pages.dev</code> 后：</p>
     <ul>
-    <li><strong>不发送</strong>给你（开发者）。扩展没有统计、没有埋点、没有遥测、没有崩溃上报、没有后端。</li>
-    <li><strong>不主动</strong>向 <code>my.onetone.app</code>（过目站）发起任何请求。扩展与过目阅读器之间只通过页面内的 <code>postMessage</code> 通信。</li>
-    <li>有一处需要说清楚：<strong>剪藏（clip）</strong>。你点右键菜单「加入过目」时，扩展会把标题、链接和（如果你选的）本页摘要<strong>先存在本机扩展存储</strong>里，工具栏图标上会出现一个待同步角标。当你在<strong>已登录过目账号</strong>的状态下打开过目站时，扩展才会把这些剪藏内容交给该页面；<strong>过目站随后怎么处理、是否上传到它自己的服务器，适用过目站自己的隐私政策</strong>，与本扩展无关。扩展本身不会替你把内容传到任何地方。</li>
-    <li>不会把 A 页的内容发到 B 页。剪藏只存在本机扩展存储里（上限 40 条）。</li>
+    <li><strong>传输方式</strong>：扩展不主动向过目站发 HTTP；经已打开的过目站页面 <code>postMessage</code> 交接。<code>postMessage</code> 只是传输方式，接收方仍是过目站。</li>
+    <li><strong>剪藏</strong>：你主动「加入过目」时，标题、链接、可选摘要先存本机队列（上限 40 条，新条目顶掉最旧）；你在已登录的过目站打开时交给该页。交接完成或卸载扩展后删除本机副本。</li>
+    <li><strong>站内 AI 阅读</strong>：过目站可请求按指定 URL 抽取正文（<code>page_text</code>），以及发起对话（标题／正文／question／<code>messages[]</code>）；抽取结果与模型回复（含流式增量）经桥接回传<strong>发起请求的那一页</strong>。</li>
+    <li><strong>边界</strong>：卸载扩展会清除本机扩展存储中的剪藏与凭据，但<strong>不会撤回</strong>已交接至过目站页面／账号侧的数据。过目站登录后如何长期存储、同步或删除，以站内账号功能与说明为准；本页只约束扩展侧行为。</li>
     </ul>
-    <h3>一个需要单独说明的技术细节</h3>
-    <p>启用 <strong>WorkBuddy</strong> 通道时，扩展会用 Chrome 的 <code>declarativeNetRequest</code> API，<strong>仅对 <code>copilot.tencent.com</code> 这一个域名</strong>，把请求的 <code>User-Agent</code> 头改成一个标识为 CodeBuddy CLI 的字符串，以便复用该服务的官方接口。这条规则不影响其他任何网站，也不涉及其他请求头。</p>
+
+    <h3>与开发者的关系</h3>
+    <ul>
+    <li>AI 解读用的页面正文与模型回复<strong>不会</strong>发送给开发者用于广告、再销售或无关分析；扩展本身无统计、无埋点、无遥测、无崩溃上报、无自建后端。</li>
+    <li>本<strong>政策网页</strong>（www.onetone.app）由 Cloudflare Pages 托管，可能由 Cloudflare 边缘处理访问日志或分析；这与扩展运行时行为无关，不构成扩展遥测。</li>
+    <li>不会把 A 页内容发到无关的 B 页。</li>
+    </ul>
+
+    <h3>技术细节</h3>
+    <ul>
+    <li><strong>公共通道备用</strong>：默认关。启用后，当请求走 Kilo 时：（1）约 6 秒后启动 Pollinations 并行竞速，先完成者采用；（2）若 Kilo 返回 401／403，则串行改用 Pollinations。同一请求的内容数据可能因此发往 Pollinations。</li>
+    <li><strong>WorkBuddy DNR</strong>：仅连接／使用该通道时，对 <code>copilot.tencent.com</code> 按需写入会话级 User-Agent 规则；安装／启动不预挂。</li>
+    <li><strong>Kimi 登录</strong>：不在后台静默从已开 Kimi 标签读凭据；仅你在侧栏点开通／同步时同步。</li>
+    <li><strong>Jina</strong>：未勾选并确认前不向 <code>r.jina.ai</code> 发 URL。</li>
+    <li><strong>后台打开原文抽取</strong>：默认关；开启或失败提示中确认后，才短暂后台打开原文标签渲染正文（读完即关，验证码页可能保留标签）。</li>
+    </ul>
+
     <h2>4. 数据存在哪、多久</h2>
     <ul>
-    <li><strong>全部在本机</strong>，存在 Chrome 扩展存储（<code>chrome.storage.local</code>）里：登录 token、偏好设置、剪藏内容。</li>
-    <li>只有少量<strong>非敏感偏好</strong>（比如提示词模板、界面设置）会同步到你的 Chrome 账号（<code>chrome.storage.sync</code>）。<strong>token 和剪藏内容不会同步。</strong></li>
+    <li><strong><code>chrome.storage.local</code></strong>：通道凭据、开关与模板、剪藏队列（≤40）、临时抽文 pending／结果缓存（如 <code>lookon_pending_page_text</code>／<code>lookon_page_text_result</code>）。pending 超时约 90 秒量级会清理；结果缓存用于交接，不是永久档案。</li>
+    <li><strong><code>chrome.storage.sync</code></strong>：仅在过目站联动开启时，同步非敏感 <code>guomuPref</code> 字段（<code>preferExtension</code>、<code>providerId</code>、<code>updatedAt</code>）。不含 token、正文、剪藏。</li>
     <li>扩展不写 Cookie，不写浏览历史。</li>
-    <li><strong>卸载扩展 = 全部删除。</strong> 卸载后本机存储的 token 与剪藏一并清除；Chrome 账号里同步过的那几条偏好需要你手动在 <code>chrome://extensions</code> 的「同步」开关里关掉。</li>
+    <li><strong>断开通道</strong>：删除本机该通道凭据；<strong>不</strong>等于撤销服务端会话或删除对方已处理的历史请求。</li>
+    <li><strong>卸载扩展</strong>：删除本机扩展存储；<strong>不撤回</strong>已发送至第三方 AI 或已交接至过目站的数据。第三方保留与删除由其政策与账户功能决定。</li>
+    <li><strong>你可采取的删除／停止方式</strong>：侧栏断开通道；设置中关闭跟随解读／Jina／公共备用／过目站联动；清除已授权站点或在 Chrome 扩展详情中管理网站权限；卸载扩展。隐私相关请求见第 10 节邮箱。</li>
     </ul>
+
     <h2>5. 第三方通道</h2>
-    <p>当你启用某个通道时，页面正文会经过那个通道的服务器，并适用<strong>它自己的</strong>隐私政策与用户协议：</p>
-    <ul>
-    <li><strong>Kilo 公共通道</strong>、<strong>Pollinations 公共通道</strong> 是第三方提供的<strong>免费公共通道</strong>，不是过目（也不是 Kimi）提供的服务。它们是免 API Key 的公共服务，稳定性、可用性与数据处理方式由第三方决定。</li>
-    <li><strong>Kimi / WorkBuddy / 小浣熊 / OpenCode Zen</strong> 的通道调用的是各自官方服务的接口，你使用它们需要遵守各自的服务条款。</li>
-    <li>你随时可以在侧栏里断开某个通道（点通道上的关闭按钮）。</li>
-    </ul>
-    <p><strong>如果你不希望任何内容离开本机</strong>，只用「Chrome 本机 AI」通道即可 —— 那条通道完全离线。</p>
+    <p>启用某通道后，内容数据会经过该通道服务器，并适用其自身政策与条款（见第 3 节）。Kilo／Pollinations 是第三方免费公共通道，不是过目或 Kimi 会员服务。你可随时在侧栏断开通道。</p>
+
     <h2>6. 权限说明</h2>
     <div class="table-wrap">
     <table class="doc-table">
-    <thead><tr>
-    <th>权限</th>
-    <th>用途</th>
-    </tr></thead>
+    <thead><tr><th>权限</th><th>用途</th></tr></thead>
     <tbody>
-    <tr>
-    <td><code>https://*/*</code></td>
-    <td>读取你当前正在看的网页正文用于总结 —— 这是扩展的核心功能</td>
-    </tr>
-    <tr>
-    <td><code>tabs</code></td>
-    <td>读当前活动标签的 URL（浏览器受限页面无法读到 URL）</td>
-    </tr>
-    <tr>
-    <td><code>scripting</code></td>
-    <td>把读取正文的脚本注入当前页</td>
-    </tr>
-    <tr>
-    <td><code>storage</code></td>
-    <td>在本机保存 token、偏好与剪藏</td>
-    </tr>
-    <tr>
-    <td><code>sidePanel</code></td>
-    <td>在 Chrome 右侧栏显示扩展界面</td>
-    </tr>
-    <tr>
-    <td><code>activeTab</code></td>
-    <td>你点击工具栏图标时，临时访问当前页</td>
-    </tr>
-    <tr>
-    <td><code>contextMenus</code></td>
-    <td>提供「用过目总结此页」右键菜单</td>
-    </tr>
-    <tr>
-    <td><code>declarativeNetRequestWithHostAccess</code></td>
-    <td>仅用于 WorkBuddy 通道的单域名 User-Agent 规则</td>
-    </tr>
-    <tr>
-    <td>指定域名</td>
-    <td>Kimi、过目站、以及上表列出的各模型通道主机 —— 扩展只会访问这些域名</td>
-    </tr>
+    <tr><td><code>activeTab</code></td><td>工具栏／右键等用户手势时临时读当前页正文</td></tr>
+    <tr><td><code>tabs</code></td><td>读当前活动标签 URL／标题；切页感知、右键目标、按需定位文章或过目站标签</td></tr>
+    <tr><td><code>scripting</code></td><td>在已授权或 activeTab 页面注入包内脚本提取可见正文；联动开启后注入过目站桥</td></tr>
+    <tr><td><code>storage</code></td><td>本机保存凭据、偏好、剪藏；少量非敏感偏好可经 sync</td></tr>
+    <tr><td><code>sidePanel</code></td><td>右侧栏主界面</td></tr>
+    <tr><td><code>contextMenus</code></td><td>右键解读；联动开启后另有剪藏入口</td></tr>
+    <tr><td><code>declarativeNetRequestWithHostAccess</code></td><td>仅 WorkBuddy 对 <code>copilot.tencent.com</code> 的会话 UA 规则</td></tr>
+    <tr><td>固定主机权限</td><td>调用所选模型通道与可选 Jina（不含过目站）</td></tr>
+    <tr><td>可选：过目站</td><td>默认不授予；开启联动后申请，用于桥接与剪藏交接</td></tr>
+    <tr><td>可选：<code>https://*/*</code></td><td>默认不授予；按当前文章源或（高级、二次确认）全部 HTTPS 站，用于静默抽文</td></tr>
     </tbody>
     </table>
     </div>
+    <p>安装时不会自动获得全网读写权，也不会默认申请过目站权限。关闭过目站联动后停止桥接注入与剪藏菜单。</p>
+    <p><strong>升级说明</strong>：升级到 0.10.30 前若本机已有剪藏队列或栏目偏好，可能一次性保留「过目站联动」为开启；若当时无过目站主机权限则回退为关闭，需在设置中重新开启并确认 Chrome 权限提示。</p>
+
     <h2>7. 你的控制权</h2>
     <ul>
-    <li><strong>关闭侧栏</strong> → 立即停止读取页面。</li>
-    <li><strong>断开通道</strong> → 侧栏里点通道上的关闭按钮；之后正文不会再发往该通道。</li>
-    <li><strong>关掉自动解读</strong> → 在侧栏设置里关掉「打开侧栏时自动页面解读」。</li>
-    <li><strong>清数据</strong> → <code>chrome://extensions</code> → 过目 → 「详细信息」→ 清除扩展数据。</li>
-    <li><strong>卸载</strong> → 彻底移除扩展与本机存储的全部内容。</li>
+    <li>关闭侧栏 → 停止侧栏跟随读取与侧栏轮询（不自动关闭过目站联动）。</li>
+    <li>断开通道 → 停止向该通道发送内容，并删除本机对应凭据。</li>
+    <li>关闭跟随解读／过目站联动／Jina／公共备用 → 设置中取消对应开关（全新安装默认均为关）。</li>
+    <li>撤销站点读取 → 设置「清除已授权站点」或 Chrome 扩展详情中管理网站权限。</li>
+    <li>卸载 → 清除本机扩展存储。</li>
     </ul>
+
     <h2>8. 儿童</h2>
     <p>过目是通用型效率工具，不面向 13 岁以下儿童。</p>
+
     <h2>9. 政策变更</h2>
-    <p>政策如有实质变更（例如新增通道、改变数据流向），会随扩展版本更新同步更新本页日期，并在扩展的更新说明里注明。</p>
+    <p>实质变更（新增通道、改变数据流向等）会随扩展版本更新本页日期，并在扩展更新说明中注明。</p>
+
     <h2>10. 联系我们</h2>
     <ul>
-    <li>问题反馈：<a href="https://github.com/psterman/onetone/issues">https://github.com/psterman/onetone/issues</a></li>
+    <li>隐私／删除请求：<a href="mailto:psterman@gmail.com">psterman@gmail.com</a></li>
+    <li>一般问题反馈：<a href="https://github.com/psterman/onetone/issues">GitHub Issues</a></li>
     <li>过目站：<a href="https://my.onetone.app/">https://my.onetone.app/</a></li>
     <li>一声 OneTone 官网：<a href="https://www.onetone.app/">https://www.onetone.app/</a></li>
+    <li>本政策公开页：<a href="https://www.onetone.app/lookon-privacy.html">https://www.onetone.app/lookon-privacy.html</a></li>
     </ul>
   </div>
+
   <div class="lookon-doc" data-lang-content="en">
     <h1 class="text-3xl font-bold text-white mb-4">Privacy Policy — Lookon Chrome Extension</h1>
-    <p class="mb-4">Lookon is a Chrome side-panel AI reading extension (Manifest V3). It reads the visible text of the page you are currently looking at and sends it only to the model channel you picked — Kimi, WorkBuddy, 小浣熊, OpenCode Zen, Kilo public, or Pollinations public — or not at all, when you use Chrome's on-device AI.</p>
-    <p class="mb-4">The extension has no server of its own and sends nothing to the developer. Page text is read only after you open the side panel, and nothing leaves the device until you enable a channel or sign in. Tokens, preferences and clippings are stored locally in <code>chrome.storage.local</code>; only a few non-sensitive preferences sync to your Chrome account, and saved clips are handed to the Lookon site only while you are signed in there. Uninstalling the extension removes all of it.</p>
-    <p class="mb-4">The authoritative version of this policy is the Chinese text on this page. Switch the language toggle to 中文 to read it in full, or read its source file: <a href="https://github.com/psterman/onetone/blob/main/docs/lookon-privacy.md" class="text-mac-accent">docs/lookon-privacy.md</a></p>
+    <p><strong>Product</strong>: Lookon — Chrome Web Store extension (Manifest V3)<br><strong>Last updated</strong>: 2026-11-24<br><strong>Extension version</strong>: 0.10.30</p>
+    <p>Use of information received from Chrome APIs will adhere to the <a href="https://developer.chrome.com/docs/webstore/program-policies/user-data" class="text-mac-accent">Chrome Web Store User Data Policy</a>, including the Limited Use requirements. The extension does <strong>not sell</strong> user data. Except for transfers needed to provide the disclosed features, user data is not sold or transferred to third parties for purposes unrelated to page reading/interpretation, ads personalization, or creditworthiness.</p>
+    <p class="mb-4">Lookon is a Chrome side-panel AI reading extension. When you actively summarize, interpret, translate, or ask about a page, it reads the page content needed for the request and sends it to the third-party AI channel you selected (Kimi, WorkBuddy/CodeBuddy, 小浣熊, OpenCode Zen, Kilo public, or Pollinations public). Auto-follow is <strong>off by default</strong> and requires an explicit consent dialog. Public-channel failover is <strong>off by default</strong>; when enabled and the active channel is Kilo, Pollinations may start in <strong>parallel after about 6 seconds</strong>, and Kilo <strong>401/403</strong> responses fall back to Pollinations serially—so the same request content may reach Pollinations. This version does <strong>not</strong> ship on-device Gemini / Chrome Nano as a selectable channel.</p>
+    <p class="mb-4"><strong>When page body is read</strong>: Not merely because you open or switch tabs. Triggers include manual side-panel actions, the context-menu interpret action, enabled auto-follow (while the side panel is open), and portal “AI reading” / extraction requests after portal integration is enabled and authorized. Closing the side panel stops side-panel follow/polling; it does <strong>not</strong> by itself disable portal integration or revoke host permissions.</p>
+    <p class="mb-4"><strong>What may leave the device</strong>: Content data (title, visible text/body, user prompts or <code>messages[]</code>, model replies returned to you) and, for login/auth/refresh only, channel credentials sent to that channel’s servers. Credentials are stored in <code>chrome.storage.local</code>—“stored locally” is not the same as “never sent.” Optional Jina receives only a sanitized article URL after consent. Portal integration (default off) uses <code>postMessage</code> to the open Lookon portal page for clips (title, URL, optional summary; local queue ≤40) and for in-portal AI reading (page_text extraction results and chat/stream replies). Uninstalling clears local extension storage but does <strong>not</strong> recall data already sent to third-party AI services or handed to the portal.</p>
+    <p class="mb-4">The extension itself has no backend telemetry, analytics, or crash reporting. This policy <strong>website</strong> is hosted on Cloudflare Pages and may be subject to Cloudflare edge access logs/analytics, which is separate from the extension runtime.</p>
+    <p class="mb-4">Webpages you interpret and prompts you submit may contain personal information or personal communications; those are processed as part of the AI request you initiated. The extension does not build a browsing-history profile, run ad profiling, or actively read bookmarks, cookies, password fields, clipboard, geolocation, or device fingerprints.</p>
+    <p class="mb-4"><strong>Portal integration</strong>: off by default; enabling requests optional host access to <code>my.onetone.app</code> and <code>onetone.pages.dev</code>, injects the bridge, and enables clip menus. Optional <code>https://*/*</code> is for silent article extraction after per-site (or advanced all-HTTPS) confirmation and is independent of portal integration.</p>
+    <p class="mb-4"><strong>Upgrade note</strong>: If you already had a local clip queue or column prefs before 0.10.30, portal integration may stay enabled once; missing portal host permission falls back to off until re-enabled in Settings.</p>
+    <p class="mb-4"><strong>Contact</strong>: privacy/deletion requests — <a href="mailto:psterman@gmail.com">psterman@gmail.com</a>; general feedback — <a href="https://github.com/psterman/onetone/issues">GitHub Issues</a>.</p>
+    <p class="mb-4">The Chinese text on this page is authoritative for detail. Switch the language toggle to 中文, or see <a href="https://github.com/psterman/onetone/blob/main/docs/lookon-privacy.md" class="text-mac-accent">docs/lookon-privacy.md</a>.</p>
   </div>
 </main>
 <section id="site-download-cta" class="site-download-cta" aria-label="Download" data-section="5">

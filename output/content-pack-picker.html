@@ -1,0 +1,382 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>过目 · 选择内容包</title>
+  <style>
+    :root {
+      --ink: #15231d;
+      --muted: #69766f;
+      --paper: #f6f8f6;
+      --panel: #ffffff;
+      --line: #dce4df;
+      --green: #177a4b;
+      --green-soft: #e8f4ed;
+      --orange: #bd642d;
+      --orange-soft: #fff0e5;
+      --shadow: 0 16px 42px rgba(26, 52, 39, .09);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background: var(--paper);
+      font-family: "Noto Sans SC", "Microsoft YaHei", system-ui, sans-serif;
+    }
+    button { font: inherit; }
+    button:focus-visible { outline: 3px solid rgba(23, 122, 75, .25); outline-offset: 2px; }
+
+    .topbar {
+      height: 68px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 32px;
+      color: white;
+      background: #18392b;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; font-weight: 750; }
+    .brand-mark {
+      width: 34px; height: 34px; border-radius: 50%;
+      display: grid; place-items: center;
+      color: #18392b; background: #bde0c8;
+    }
+    .step { font-size: 13px; color: #c7d6ce; }
+
+    .page { max-width: 1440px; margin: 0 auto; padding: 38px 32px 72px; }
+    .intro { display: flex; align-items: end; justify-content: space-between; gap: 28px; margin-bottom: 28px; }
+    h1 { margin: 0 0 8px; font-size: clamp(28px, 3vw, 42px); letter-spacing: -.04em; }
+    .intro p { margin: 0; color: var(--muted); line-height: 1.7; }
+    .scope-note {
+      max-width: 390px; padding: 12px 16px; border-left: 3px solid var(--orange);
+      color: #704124; background: var(--orange-soft); font-size: 13px; line-height: 1.6;
+    }
+
+    .workspace { display: grid; grid-template-columns: 176px minmax(0, 1fr) 310px; gap: 22px; align-items: start; }
+    .topics, .selection { position: sticky; top: 22px; }
+    .topics { padding: 8px; }
+    .topics h2, .selection h2 { margin: 0 0 14px; font-size: 15px; }
+    .topic {
+      width: 100%; border: 0; border-radius: 10px; padding: 11px 12px;
+      display: flex; justify-content: space-between; color: var(--muted); background: transparent; cursor: pointer;
+    }
+    .topic:hover, .topic.active { color: var(--ink); background: white; }
+    .topic.active { box-shadow: 0 4px 18px rgba(26, 52, 39, .07); font-weight: 700; }
+    .topic b { font-size: 12px; color: #8d9992; }
+
+    .toolbar { display: flex; justify-content: space-between; align-items: center; gap: 18px; margin-bottom: 14px; }
+    .toolbar strong { font-size: 15px; }
+    .search {
+      width: min(290px, 50%); padding: 10px 13px; border: 1px solid var(--line);
+      border-radius: 10px; background: white; color: var(--ink);
+    }
+    .cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    .pack {
+      min-height: 260px; padding: 20px; border: 1px solid var(--line); border-radius: 16px;
+      background: var(--panel); display: flex; flex-direction: column;
+      transition: border-color .18s ease, transform .18s ease;
+    }
+    .pack:hover { border-color: #abc2b5; transform: translateY(-2px); }
+    .pack.selected { border: 2px solid var(--green); padding: 19px; }
+    .pack-head { display: flex; justify-content: space-between; gap: 14px; }
+    .pack-icon {
+      flex: 0 0 auto; width: 42px; height: 42px; display: grid; place-items: center;
+      border-radius: 12px; font-weight: 800; color: #24553e; background: #dff0e5;
+    }
+    .pack h3 { margin: 14px 0 6px; font-size: 19px; }
+    .pack p { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.65; }
+    .meta { margin-top: 16px; display: flex; gap: 8px; flex-wrap: wrap; }
+    .tag { padding: 5px 8px; border-radius: 7px; background: #f0f3f1; color: #536159; font-size: 12px; }
+    .sources { margin-top: 16px; color: #5b6961; font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .actions { margin-top: auto; padding-top: 18px; display: flex; gap: 8px; }
+    .btn {
+      border: 1px solid var(--line); border-radius: 9px; padding: 9px 12px;
+      color: var(--ink); background: white; cursor: pointer;
+    }
+    .btn:hover { background: #f4f7f5; }
+    .btn.primary { border-color: var(--green); color: white; background: var(--green); }
+    .btn.primary:hover { background: #11643c; }
+    .btn.remove { color: var(--green); border-color: #a6ceb7; background: var(--green-soft); }
+
+    .selection { padding: 20px; border: 1px solid var(--line); border-radius: 16px; background: white; box-shadow: var(--shadow); }
+    .selection-summary { padding-bottom: 16px; border-bottom: 1px solid var(--line); }
+    .count { display: flex; align-items: baseline; gap: 8px; }
+    .count strong { font-size: 30px; color: var(--green); }
+    .count span { color: var(--muted); font-size: 13px; }
+    .selected-list { display: grid; gap: 8px; margin: 16px 0; }
+    .selected-item { padding: 10px 11px; border-radius: 9px; background: var(--green-soft); font-size: 13px; }
+    .selected-item span { float: right; color: #5e7568; }
+    .dedupe { color: var(--muted); font-size: 12px; line-height: 1.6; }
+    .save { width: 100%; margin-top: 18px; padding: 12px; font-weight: 700; }
+    .priority {
+      margin-top: 18px; padding-top: 18px; border-top: 1px solid var(--line);
+    }
+    .priority-title { display: flex; justify-content: space-between; align-items: center; font-size: 13px; font-weight: 700; }
+    .switch { position: relative; width: 38px; height: 22px; border: 0; border-radius: 99px; background: #d4dcd7; cursor: pointer; }
+    .switch::after { content: ""; position: absolute; width: 16px; height: 16px; left: 3px; top: 3px; border-radius: 50%; background: white; transition: .18s; }
+    .switch.on { background: var(--orange); }
+    .switch.on::after { transform: translateX(16px); }
+    .priority p { margin: 8px 0 0; color: var(--muted); font-size: 12px; line-height: 1.55; }
+    .toast {
+      position: fixed; right: 26px; bottom: 26px; padding: 13px 16px; border-radius: 10px;
+      color: white; background: #18392b; box-shadow: var(--shadow); opacity: 0; transform: translateY(12px); pointer-events: none; transition: .2s;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    .drawer-shell { position: fixed; inset: 0; z-index: 20; pointer-events: none; }
+    .drawer-shell.open { pointer-events: auto; }
+    .drawer-backdrop { position: absolute; inset: 0; border: 0; background: rgba(16, 31, 24, .38); opacity: 0; transition: opacity .2s; }
+    .drawer-shell.open .drawer-backdrop { opacity: 1; }
+    .drawer {
+      position: absolute; top: 0; right: 0; width: min(620px, 94vw); height: 100%;
+      display: flex; flex-direction: column; background: #fbfcfb; box-shadow: -20px 0 60px rgba(14, 37, 25, .2);
+      transform: translateX(102%); transition: transform .24s ease;
+    }
+    .drawer-shell.open .drawer { transform: translateX(0); }
+    .drawer-head { padding: 24px 26px 18px; border-bottom: 1px solid var(--line); background: white; }
+    .drawer-title-row { display: flex; align-items: start; justify-content: space-between; gap: 16px; }
+    .drawer h2 { margin: 0 0 6px; font-size: 25px; }
+    .drawer-head p { margin: 0; color: var(--muted); line-height: 1.6; font-size: 13px; }
+    .icon-btn { border: 1px solid var(--line); border-radius: 50%; width: 36px; height: 36px; background: white; color: var(--ink); cursor: pointer; }
+    .drawer-tabs { display: flex; gap: 22px; margin-top: 20px; }
+    .drawer-tab { border: 0; border-bottom: 2px solid transparent; padding: 7px 0; color: var(--muted); background: transparent; cursor: pointer; }
+    .drawer-tab.active { border-color: var(--green); color: var(--ink); font-weight: 700; }
+    .drawer-body { flex: 1; overflow: auto; padding: 22px 26px 110px; }
+    .source-tools { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+    .source-tools span { color: var(--muted); font-size: 13px; }
+    .text-btn { border: 0; padding: 5px 7px; color: var(--green); background: transparent; cursor: pointer; }
+    .source-list { display: grid; gap: 9px; }
+    .source-row {
+      display: grid; grid-template-columns: 22px 1fr auto; gap: 11px; align-items: center;
+      padding: 13px 14px; border: 1px solid var(--line); border-radius: 11px; background: white; cursor: pointer;
+    }
+    .source-row:hover { border-color: #aac0b4; }
+    .source-row input { width: 17px; height: 17px; accent-color: var(--green); }
+    .source-name { font-weight: 700; font-size: 14px; }
+    .source-desc { margin-top: 3px; color: var(--muted); font-size: 12px; }
+    .source-frequency { color: #728078; font-size: 12px; }
+    .preview-list { display: grid; gap: 10px; }
+    .preview-item { padding: 15px 16px; border-left: 3px solid #b8cec1; background: white; }
+    .preview-item strong { display: block; font-size: 14px; line-height: 1.5; }
+    .preview-item span { display: block; margin-top: 6px; color: var(--muted); font-size: 12px; }
+    .drawer-foot {
+      position: absolute; left: 0; right: 0; bottom: 0; display: flex; align-items: center; justify-content: space-between; gap: 14px;
+      padding: 17px 26px; border-top: 1px solid var(--line); background: rgba(255,255,255,.96); backdrop-filter: blur(8px);
+    }
+    .drawer-foot p { margin: 0; color: var(--muted); font-size: 12px; }
+    .drawer-foot .btn { white-space: nowrap; }
+
+    @media (max-width: 1000px) {
+      .workspace { grid-template-columns: 130px minmax(0, 1fr); }
+      .selection { position: static; grid-column: 1 / -1; }
+      .selected-list { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 720px) {
+      .topbar { padding: 0 18px; }
+      .page { padding: 24px 16px 48px; }
+      .intro { display: block; }
+      .scope-note { margin-top: 18px; }
+      .workspace { display: block; }
+      .topics { position: static; display: flex; overflow-x: auto; gap: 6px; margin: 0 -8px 20px; }
+      .topics h2 { display: none; }
+      .topic { width: auto; flex: 0 0 auto; gap: 10px; }
+      .cards { grid-template-columns: 1fr; }
+      .selection { margin-top: 18px; }
+      .selected-list { grid-template-columns: 1fr; }
+      .toolbar { align-items: stretch; flex-direction: column; }
+      .search { width: 100%; }
+    }
+    @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><span class="brand-mark">目</span><span>过目</span></div>
+    <div class="step">订阅管理 · 选择内容包</div>
+  </header>
+
+  <main class="page">
+    <section class="intro">
+      <div>
+        <h1>你想持续读什么？</h1>
+        <p>内容包是一组经过整理的来源。选择后仍可进入详情，单独增减来源。</p>
+      </div>
+      <div class="scope-note"><strong>这里修改长期订阅。</strong><br>“本轮优先读”只影响下一次整理，不会取消或新增订阅。</div>
+    </section>
+
+    <div class="workspace">
+      <nav class="topics" aria-label="主题筛选">
+        <h2>主题</h2>
+        <button class="topic active" data-topic="all">全部 <b>9</b></button>
+        <button class="topic" data-topic="科技">科技 <b>2</b></button>
+        <button class="topic" data-topic="财经">财经 <b>1</b></button>
+        <button class="topic" data-topic="文化">文化 <b>2</b></button>
+        <button class="topic" data-topic="视觉">视觉 <b>2</b></button>
+        <button class="topic" data-topic="生活">生活 <b>2</b></button>
+      </nav>
+
+      <section>
+        <div class="toolbar">
+          <strong id="resultLabel">全部内容包</strong>
+          <input class="search" id="search" aria-label="搜索内容包" placeholder="搜索内容包或来源" />
+        </div>
+        <div class="cards" id="cards"></div>
+      </section>
+
+      <aside class="selection" aria-label="已选订阅">
+        <h2>本次修改</h2>
+        <div class="selection-summary">
+          <div class="count"><strong id="packCount">2</strong><span>个内容包</span></div>
+          <div class="dedupe"><span id="sourceCount">30</span> 个去重来源。相同来源只订阅一次。</div>
+        </div>
+        <div class="selected-list" id="selectedList"></div>
+        <div class="dedupe">取消内容包不会移除你单独订阅的来源，也不会移除其他内容包仍包含的来源。</div>
+        <button class="btn primary save" id="save">保存订阅并开始阅读</button>
+        <div class="priority">
+          <div class="priority-title">下一次整理优先读已选包 <button class="switch" id="priority" aria-label="切换本轮优先读" aria-pressed="false"></button></div>
+          <p>这是一次性阅读范围，不改变上面的长期订阅。</p>
+        </div>
+      </aside>
+    </div>
+  </main>
+  <div class="toast" id="toast" role="status">订阅已保存，可以开始阅读了</div>
+  <div class="drawer-shell" id="drawerShell" aria-hidden="true">
+    <button class="drawer-backdrop" id="drawerBackdrop" aria-label="关闭内容包详情"></button>
+    <aside class="drawer" role="dialog" aria-modal="true" aria-labelledby="drawerTitle">
+      <div class="drawer-head">
+        <div class="drawer-title-row">
+          <div><h2 id="drawerTitle"></h2><p id="drawerDesc"></p></div>
+          <button class="icon-btn" id="drawerClose" aria-label="关闭">×</button>
+        </div>
+        <div class="drawer-tabs" role="tablist">
+          <button class="drawer-tab active" data-panel="sources" role="tab">选择来源</button>
+          <button class="drawer-tab" data-panel="preview" role="tab">近期内容样例</button>
+        </div>
+      </div>
+      <div class="drawer-body">
+        <section id="sourcesPanel">
+          <div class="source-tools"><span id="sourceSelectedText"></span><div><button class="text-btn" id="selectAll">全选</button><button class="text-btn" id="clearAll">清空</button></div></div>
+          <div class="source-list" id="sourceList"></div>
+        </section>
+        <section id="previewPanel" hidden><div class="preview-list" id="previewList"></div></section>
+      </div>
+      <div class="drawer-foot"><p>来源调整只影响这个内容包。至少保留 1 个来源。</p><button class="btn primary" id="applySources">应用来源调整</button></div>
+    </aside>
+  </div>
+
+  <script>
+    const packs = [
+      { id:'ai', topic:'科技', icon:'A', name:'AI 资讯', desc:'模型发布、产品更新、产业变化与值得验证的新工具。', articles:129, sources:18, names:'量子位、机器之心、硅星人、OpenAI Blog', selected:true },
+      { id:'tech', topic:'科技', icon:'科', name:'科技新品', desc:'消费电子、智能硬件与开发者产品的新发布和实测。', articles:77, sources:16, names:'少数派、爱范儿、The Verge、GitHub Blog', selected:true },
+      { id:'business', topic:'财经', icon:'商', name:'商业与公司', desc:'公司战略、组织变化、融资并购与市场竞争。', articles:96, sources:14, names:'晚点、36氪、财新、Bloomberg', selected:false },
+      { id:'design', topic:'视觉', icon:'设', name:'设计与产品', desc:'界面、品牌、产品方法和真实案例拆解。', articles:61, sources:11, names:'Core77、Design360°、UX Collective', selected:false },
+      { id:'photo', topic:'视觉', icon:'影', name:'影像观察', desc:'摄影、电影与视觉叙事中的新作品和创作者。', articles:44, sources:9, names:'MUBI、LensCulture、Aperture', selected:false },
+      { id:'books', topic:'文化', icon:'书', name:'书与思想', desc:'新书、长篇评论、公共议题与思想史。', articles:53, sources:12, names:'三联、理想国、纽约书评', selected:false },
+      { id:'city', topic:'文化', icon:'城', name:'城市与社会', desc:'城市生活、建筑、公共空间和社会观察。', articles:38, sources:8, names:'城市中国、ArchDaily、单读', selected:false },
+      { id:'health', topic:'生活', icon:'身', name:'健康生活', desc:'来自可靠来源的运动、睡眠与饮食研究。', articles:36, sources:7, names:'丁香医生、Mayo Clinic、Examine', selected:false },
+      { id:'travel', topic:'生活', icon:'行', name:'旅行灵感', desc:'目的地、路线与值得专程前往的体验。', articles:41, sources:10, names:'Lonely Planet、国家地理、谷雨', selected:false }
+    ];
+    const sourceCatalog = {
+      ai: [['量子位','中文 AI 产品与产业资讯','每日'],['机器之心','研究、模型与工程进展','每日'],['硅星人','AI 公司和产品报道','每周 4–6 篇'],['OpenAI Blog','官方模型与产品更新','不定期'],['Anthropic News','Claude 与安全研究更新','不定期'],['Google DeepMind','研究论文与项目进展','每周'],['Hugging Face','开源模型与社区动态','每日'],['极客公园','科技产业与人物报道','每日']],
+      tech: [['少数派','数字工具与使用体验','每日'],['爱范儿','消费科技与新品报道','每日'],['The Verge','全球科技产品新闻','每日'],['GitHub Blog','开发者与开源生态','每周'],['Ars Technica','深度技术新闻','每日'],['Product Hunt','新产品发现','每日'],['iFixit','硬件拆解与维修','每周']],
+      business: [['晚点 LatePost','公司战略与组织报道','每周'],['36氪','创投与公司动态','每日'],['财新','商业与宏观报道','每日'],['Bloomberg','全球市场与公司新闻','每日'],['哈佛商业评论','管理与案例分析','每周']],
+      design: [['Core77','工业设计与作品','每日'],['Design360°','中文设计与品牌','每周'],['UX Collective','产品体验与方法','每日'],['Nielsen Norman Group','用户体验研究','每周']],
+      photo: [['MUBI Notebook','电影与影像评论','每周'],['LensCulture','摄影项目与访谈','每周'],['Aperture','摄影出版与策展','每月']],
+      books: [['三联生活周刊','文化与社会长文','每周'],['理想国','新书与作者内容','每周'],['纽约书评','书评与公共思想','每两周']],
+      city: [['城市中国','城市研究与案例','每月'],['ArchDaily','建筑项目与新闻','每日'],['单读','文化与社会观察','每周']],
+      health: [['丁香医生','中文健康科普','每日'],['Mayo Clinic','医学健康指南','不定期'],['Examine','营养研究解读','每周']],
+      travel: [['Lonely Planet','目的地指南','每周'],['国家地理','自然与旅行故事','每周'],['谷雨','人物与地方叙事','每周']]
+    };
+    Object.entries(sourceCatalog).forEach(([id, rows]) => {
+      const pack = packs.find(p => p.id === id);
+      pack.sourceItems = rows.map((row, i) => ({ name:row[0], desc:row[1], frequency:row[2], enabled:true, id:`${id}-${i}` }));
+      pack.sources = pack.sourceItems.length;
+      pack.names = pack.sourceItems.slice(0, 4).map(x => x.name).join('、');
+    });
+    let activeTopic = 'all';
+    let openPackId = null;
+    let draftSources = [];
+    const cards = document.querySelector('#cards');
+
+    function render() {
+      const q = document.querySelector('#search').value.trim().toLowerCase();
+      const visible = packs.filter(p => (activeTopic === 'all' || p.topic === activeTopic) && `${p.name}${p.names}`.toLowerCase().includes(q));
+      cards.innerHTML = visible.map(p => `
+        <article class="pack ${p.selected ? 'selected' : ''}">
+          <div class="pack-head"><div class="pack-icon">${p.icon}</div>${p.selected ? '<span class="tag">已订阅</span>' : ''}</div>
+          <h3>${p.name}</h3><p>${p.desc}</p>
+          <div class="meta"><span class="tag">${p.articles} 篇样例</span><span class="tag">${p.sources} 个来源</span></div>
+          <div class="sources" title="${p.names}">${p.names}</div>
+          <div class="actions"><button class="btn" onclick="detail('${p.id}')">查看内容与来源</button><button class="btn ${p.selected ? 'remove' : 'primary'}" onclick="togglePack('${p.id}')">${p.selected ? '取消订阅' : '订阅此包'}</button></div>
+        </article>`).join('');
+      document.querySelector('#resultLabel').textContent = activeTopic === 'all' ? `全部内容包 · ${visible.length}` : `${activeTopic} · ${visible.length}`;
+      renderSelection();
+    }
+    function renderSelection() {
+      const selected = packs.filter(p => p.selected);
+      document.querySelector('#packCount').textContent = selected.length;
+      const raw = selected.reduce((sum,p) => sum + p.sourceItems.filter(x => x.enabled).length, 0);
+      const deduped = Math.max(0, raw - Math.max(0, selected.length - 1) * 4);
+      document.querySelector('#sourceCount').textContent = deduped;
+      document.querySelector('#selectedList').innerHTML = selected.length
+        ? selected.map(p => `<div class="selected-item">${p.name}<span>${p.sourceItems.filter(x => x.enabled).length} 源</span></div>`).join('')
+        : '<div class="dedupe">尚未选择内容包。你仍可以在订阅管理中单独添加来源。</div>';
+    }
+    window.togglePack = id => { const p = packs.find(x => x.id === id); p.selected = !p.selected; render(); };
+    function renderDrawerSources() {
+      const enabled = draftSources.filter(x => x.enabled).length;
+      document.querySelector('#sourceSelectedText').textContent = `已选 ${enabled} / ${draftSources.length} 个来源`;
+      document.querySelector('#sourceList').innerHTML = draftSources.map(s => `<label class="source-row"><input type="checkbox" data-source="${s.id}" ${s.enabled?'checked':''}><span><span class="source-name">${s.name}</span><span class="source-desc">${s.desc}</span></span><span class="source-frequency">${s.frequency}</span></label>`).join('');
+      document.querySelectorAll('[data-source]').forEach(input => input.addEventListener('change', e => {
+        const item = draftSources.find(s => s.id === e.target.dataset.source); item.enabled = e.target.checked; renderDrawerSources();
+      }));
+    }
+    function renderPreview(pack) {
+      const enabled = draftSources.filter(x => x.enabled).slice(0,4);
+      document.querySelector('#previewList').innerHTML = enabled.length ? enabled.map((s,i) => `<article class="preview-item"><strong>${['今天值得关注的变化，真正影响了什么','新工具出现以后，哪些旧流程会被替代','一篇长文讲清本周最重要的争论','从发布说明里找出容易忽略的限制'][i]}</strong><span>${s.name} · 内容样例，仅用于预览选源效果</span></article>`).join('') : '<p class="dedupe">先在“选择来源”中至少勾选一个来源。</p>';
+    }
+    window.detail = id => {
+      const p = packs.find(x => x.id === id); openPackId = id;
+      draftSources = p.sourceItems.map(x => ({...x}));
+      document.querySelector('#drawerTitle').textContent = p.name;
+      document.querySelector('#drawerDesc').textContent = `${p.desc} 可逐个选择来源，不影响其他内容包。`;
+      renderDrawerSources(); renderPreview(p);
+      document.querySelector('#drawerShell').classList.add('open');
+      document.querySelector('#drawerShell').setAttribute('aria-hidden','false');
+      document.body.style.overflow = 'hidden';
+      document.querySelector('#drawerClose').focus();
+    };
+    function closeDrawer() { document.querySelector('#drawerShell').classList.remove('open'); document.querySelector('#drawerShell').setAttribute('aria-hidden','true'); document.body.style.overflow=''; }
+    document.querySelector('#drawerClose').addEventListener('click', closeDrawer);
+    document.querySelector('#drawerBackdrop').addEventListener('click', closeDrawer);
+    document.addEventListener('keydown', e => { if(e.key === 'Escape') closeDrawer(); });
+    document.querySelector('#selectAll').addEventListener('click', () => { draftSources.forEach(x => x.enabled=true); renderDrawerSources(); });
+    document.querySelector('#clearAll').addEventListener('click', () => { draftSources.forEach(x => x.enabled=false); renderDrawerSources(); });
+    document.querySelectorAll('.drawer-tab').forEach(tab => tab.addEventListener('click', () => {
+      document.querySelectorAll('.drawer-tab').forEach(x => x.classList.remove('active')); tab.classList.add('active');
+      const preview = tab.dataset.panel === 'preview'; document.querySelector('#sourcesPanel').hidden = preview; document.querySelector('#previewPanel').hidden = !preview;
+      if(preview) renderPreview(packs.find(x => x.id === openPackId));
+    }));
+    document.querySelector('#applySources').addEventListener('click', () => {
+      if(!draftSources.some(x => x.enabled)) { const t=document.querySelector('#toast'); t.textContent='至少保留 1 个来源'; t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),1800); return; }
+      const p = packs.find(x => x.id === openPackId); p.sourceItems = draftSources.map(x => ({...x})); p.sources = p.sourceItems.filter(x=>x.enabled).length;
+      p.names = p.sourceItems.filter(x=>x.enabled).slice(0,4).map(x=>x.name).join('、'); render(); closeDrawer();
+      const t=document.querySelector('#toast'); t.textContent=`${p.name}的来源已更新`; t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),1800);
+    });
+    document.querySelectorAll('.topic').forEach(btn => btn.addEventListener('click', () => {
+      document.querySelectorAll('.topic').forEach(x => x.classList.remove('active'));
+      btn.classList.add('active'); activeTopic = btn.dataset.topic; render();
+    }));
+    document.querySelector('#search').addEventListener('input', render);
+    document.querySelector('#priority').addEventListener('click', e => {
+      e.currentTarget.classList.toggle('on'); e.currentTarget.setAttribute('aria-pressed', e.currentTarget.classList.contains('on'));
+    });
+    document.querySelector('#save').addEventListener('click', () => {
+      const toast = document.querySelector('#toast'); toast.classList.add('show'); setTimeout(() => toast.classList.remove('show'), 2200);
+    });
+    render();
+  </script>
+</body>
+</html>

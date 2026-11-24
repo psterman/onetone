@@ -73,10 +73,11 @@ else ok(`${referenced.length} 个被引用文件全部存在`);
 /* ---------- 2. 权限体检 ---------- */
 log('2) 权限体检');
 const hosts = manifest.host_permissions || [];
+const optionalHosts = manifest.optional_host_permissions || [];
 const FORBIDDEN_HOSTS = [
-  { pat: /^http:\/\/\*\/$/, why: 'http://*/*（全站明文 HTTP）' },
-  { pat: /^\*:\/\/\/\*\/$/, why: '*://*/*（全站全协议）' },
-  { pat: /^\*$/, why: '<all_urls>' },
+  { pat: /^http:\/\/\*\/\*$/, why: 'http://*/*（全站明文 HTTP）' },
+  { pat: /^\*:\/\/\*\/\*$/, why: '*://*/*（全站全协议）' },
+  { pat: /^<all_urls>$/, why: '<all_urls>' },
 ];
 for (const h of hosts) {
   const hit = FORBIDDEN_HOSTS.find((f) => f.pat.test(h));
@@ -85,8 +86,22 @@ for (const h of hosts) {
     fail(`host_permissions 含无界通配 ${h}（整个托管商域名空间）`);
   }
 }
-if (!fails.length) ok(`${hosts.length} 条 host_permissions 未触发硬伤规则`);
-else ok('（上面有失败项）');
+const OPTIONAL_HOST_ALLOW = new Set([
+  'https://*/*',
+  'https://my.onetone.app/*',
+  'https://onetone.pages.dev/*',
+]);
+for (const h of optionalHosts) {
+  const hit = FORBIDDEN_HOSTS.find((f) => f.pat.test(h));
+  if (hit) fail(`optional_host_permissions 含 ${hit.why}`);
+  if (!OPTIONAL_HOST_ALLOW.has(h)) {
+    fail(`optional_host_permissions 仅允许 ${[...OPTIONAL_HOST_ALLOW].join(' / ')}，实际 ${h}`);
+  }
+}
+if (!fails.length) {
+  ok(`${hosts.length} 条 host_permissions 未触发硬伤规则`);
+  ok(`optional_host_permissions = ${JSON.stringify(optionalHosts)}`);
+} else ok('（上面有失败项）');
 
 // 通配的 pages.dev 也要在 content_scripts 里查一遍
 for (const cs of manifest.content_scripts || []) {
