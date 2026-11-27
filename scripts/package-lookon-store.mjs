@@ -27,7 +27,7 @@ import { tmpdir } from 'node:os';
 
 const isEdge = process.argv.includes('--edge');
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-const EXT = join(root, 'extensions', 'lookon');
+const EXT = join(root, 'extensions', isEdge ? 'lookon-edge' : 'lookon');
 const OUT = join(root, 'artifacts', isEdge ? 'lookon-edge-store' : 'lookon-store');
 const STAGE = join(tmpdir(), `lookon-pkg-${isEdge ? 'edge-' : ''}${Date.now()}`);
 

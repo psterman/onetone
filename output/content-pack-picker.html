@@ -43,7 +43,11 @@
       display: grid; place-items: center;
       color: #18392b; background: #bde0c8;
     }
-    .step { font-size: 13px; color: #c7d6ce; }
+    .top-actions { display:flex; align-items:center; gap:10px; }
+    .view-nav { display:flex; padding:3px; border:1px solid rgba(255,255,255,.18); border-radius:10px; }
+    .view-link { border:0; border-radius:7px; padding:7px 11px; color:#c7d6ce; background:transparent; cursor:pointer; }
+    .view-link.active { color:#18392b; background:#d8eadf; font-weight:700; }
+    .step { margin-left:8px; font-size: 13px; color: #c7d6ce; }
 
     .page { max-width: 1440px; margin: 0 auto; padding: 38px 32px 72px; }
     .intro { display: flex; align-items: end; justify-content: space-between; gap: 28px; margin-bottom: 28px; }
@@ -124,6 +128,32 @@
       color: white; background: #18392b; box-shadow: var(--shadow); opacity: 0; transform: translateY(12px); pointer-events: none; transition: .2s;
     }
     .toast.show { opacity: 1; transform: translateY(0); }
+    [hidden] { display:none !important; }
+    .source-page { max-width:1160px; margin:0 auto; }
+    .source-page-head { display:flex; justify-content:space-between; align-items:end; gap:24px; margin-bottom:24px; }
+    .source-page h1 { margin-bottom:8px; }
+    .source-page-head p { margin:0; color:var(--muted); line-height:1.65; }
+    .source-notice { padding:12px 15px; border:1px solid #c9d9d0; border-radius:10px; background:#edf5f0; color:#385846; font-size:13px; }
+    .directory-tools { display:grid; grid-template-columns:1fr auto; gap:12px; margin-bottom:16px; }
+    .directory-search { width:100%; padding:12px 14px; border:1px solid var(--line); border-radius:10px; background:white; }
+    .directory-filter { padding:0 14px; border:1px solid var(--line); border-radius:10px; color:var(--ink); background:white; }
+    .directory-list { border:1px solid var(--line); border-radius:15px; overflow:hidden; background:white; }
+    .directory-row { display:grid; grid-template-columns:minmax(220px,1fr) minmax(180px,.7fr) 120px auto; gap:18px; align-items:center; padding:16px 18px; border-bottom:1px solid var(--line); }
+    .directory-row:last-child { border-bottom:0; }
+    .directory-name { font-weight:750; }
+    .directory-name span { display:block; margin-top:4px; color:var(--muted); font-size:12px; font-weight:400; }
+    .directory-tags { color:var(--muted); font-size:12px; }
+    .fresh { font-size:12px; color:#347151; }
+    .fresh.stale { color:#9b5d33; }
+    .in-pack { padding:5px 8px; border-radius:7px; background:var(--green-soft); color:var(--green); font-size:12px; }
+    .assign-dialog { position:fixed; inset:0; z-index:30; display:grid; place-items:center; padding:20px; background:rgba(16,31,24,.42); }
+    .assign-card { width:min(460px,100%); padding:24px; border-radius:16px; background:white; box-shadow:var(--shadow); }
+    .assign-card h2 { margin:0 0 7px; font-size:22px; }
+    .assign-card p { margin:0 0 18px; color:var(--muted); font-size:13px; line-height:1.6; }
+    .pack-choice { display:grid; gap:8px; margin-bottom:20px; }
+    .pack-choice label { display:flex; gap:10px; align-items:center; padding:11px 12px; border:1px solid var(--line); border-radius:9px; cursor:pointer; }
+    .pack-choice input { accent-color:var(--green); }
+    .assign-actions { display:flex; justify-content:flex-end; gap:8px; }
 
     .drawer-shell { position: fixed; inset: 0; z-index: 20; pointer-events: none; }
     .drawer-shell.open { pointer-events: auto; }
@@ -175,6 +205,8 @@
     }
     @media (max-width: 720px) {
       .topbar { padding: 0 18px; }
+      .step { display:none; }
+      .view-link { padding:7px 8px; }
       .page { padding: 24px 16px 48px; }
       .intro { display: block; }
       .scope-note { margin-top: 18px; }
@@ -187,6 +219,10 @@
       .selected-list { grid-template-columns: 1fr; }
       .toolbar { align-items: stretch; flex-direction: column; }
       .search { width: 100%; }
+      .source-page-head { display:block; }
+      .source-notice { margin-top:14px; }
+      .directory-row { grid-template-columns:1fr auto; }
+      .directory-tags, .fresh { display:none; }
     }
     @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
   </style>
@@ -194,10 +230,10 @@
 <body>
   <header class="topbar">
     <div class="brand"><span class="brand-mark">目</span><span>过目</span></div>
-    <div class="step">订阅管理 · 选择内容包</div>
+    <div class="top-actions"><nav class="view-nav" aria-label="订阅入口"><button class="view-link active" data-view="packs">选内容包</button><button class="view-link" data-view="sources">全部源</button></nav><div class="step" id="stepLabel">订阅入口 · 选内容包</div></div>
   </header>
 
-  <main class="page">
+  <main class="page" id="packView">
     <section class="intro">
       <div>
         <h1>你想持续读什么？</h1>
@@ -234,14 +270,25 @@
         <div class="selected-list" id="selectedList"></div>
         <div class="dedupe">取消内容包不会移除你单独订阅的来源，也不会移除其他内容包仍包含的来源。</div>
         <button class="btn primary save" id="save">保存订阅并开始阅读</button>
-        <div class="priority">
-          <div class="priority-title">下一次整理优先读已选包 <button class="switch" id="priority" aria-label="切换本轮优先读" aria-pressed="false"></button></div>
-          <p>这是一次性阅读范围，不改变上面的长期订阅。</p>
-        </div>
       </aside>
     </div>
   </main>
+  <main class="page source-page" id="sourceView" hidden>
+    <section class="source-page-head">
+      <div><h1>全部源</h1><p>搜索、预览和核对来源。订阅仍由内容包统一管理。</p></div>
+      <div class="source-notice">发现想读的来源？把它加入一个已订内容包。</div>
+    </section>
+    <div class="directory-tools"><input class="directory-search" id="directorySearch" aria-label="搜索全部来源" placeholder="搜索来源名称或内容方向"><select class="directory-filter" id="directoryFilter" aria-label="筛选来源"><option value="all">全部类别</option><option>科技</option><option>商业</option><option>文化</option></select></div>
+    <div class="directory-list" id="directoryList"></div>
+  </main>
   <div class="toast" id="toast" role="status">订阅已保存，可以开始阅读了</div>
+  <div class="assign-dialog" id="assignDialog" hidden>
+    <div class="assign-card" role="dialog" aria-modal="true" aria-labelledby="assignTitle">
+      <h2 id="assignTitle">加入内容包</h2><p id="assignDesc"></p>
+      <div class="pack-choice" id="packChoice"></div>
+      <div class="assign-actions"><button class="btn" id="cancelAssign">取消</button><button class="btn primary" id="confirmAssign">加入所选内容包</button></div>
+    </div>
+  </div>
   <div class="drawer-shell" id="drawerShell" aria-hidden="true">
     <button class="drawer-backdrop" id="drawerBackdrop" aria-label="关闭内容包详情"></button>
     <aside class="drawer" role="dialog" aria-modal="true" aria-labelledby="drawerTitle">
@@ -298,6 +345,17 @@
     let activeTopic = 'all';
     let openPackId = null;
     let draftSources = [];
+    let pendingDirectorySource = null;
+    const directorySources = [
+      {name:'量子位', desc:'AI 产品、公司与产业资讯', category:'科技', fresh:'今天更新', packs:['ai']},
+      {name:'机器之心', desc:'模型、研究与工程进展', category:'科技', fresh:'今天更新', packs:['ai']},
+      {name:'少数派', desc:'数字工具与使用体验', category:'科技', fresh:'昨天更新', packs:['tech']},
+      {name:'The Verge', desc:'全球消费科技新闻', category:'科技', fresh:'今天更新', packs:['tech']},
+      {name:'晚点 LatePost', desc:'公司战略与组织报道', category:'商业', fresh:'3 天前更新', packs:[]},
+      {name:'财新', desc:'商业、市场与公共议题', category:'商业', fresh:'今天更新', packs:[]},
+      {name:'单读', desc:'文化、人物与社会观察', category:'文化', fresh:'12 天前更新', packs:[]},
+      {name:'纽约书评', desc:'书评与公共思想', category:'文化', fresh:'日更可能暂停', packs:[]}
+    ];
     const cards = document.querySelector('#cards');
 
     function render() {
@@ -370,11 +428,40 @@
       btn.classList.add('active'); activeTopic = btn.dataset.topic; render();
     }));
     document.querySelector('#search').addEventListener('input', render);
-    document.querySelector('#priority').addEventListener('click', e => {
-      e.currentTarget.classList.toggle('on'); e.currentTarget.setAttribute('aria-pressed', e.currentTarget.classList.contains('on'));
-    });
     document.querySelector('#save').addEventListener('click', () => {
       const toast = document.querySelector('#toast'); toast.classList.add('show'); setTimeout(() => toast.classList.remove('show'), 2200);
+    });
+    function renderDirectory() {
+      const q=document.querySelector('#directorySearch').value.trim().toLowerCase();
+      const f=document.querySelector('#directoryFilter').value;
+      const subscribedIds=packs.filter(p=>p.selected).map(p=>p.id);
+      const list=directorySources.filter(s=>(f==='all'||s.category===f)&&`${s.name}${s.desc}`.toLowerCase().includes(q));
+      document.querySelector('#directoryList').innerHTML=list.map((s,i)=>{
+        const activePacks=s.packs.filter(id=>subscribedIds.includes(id)).map(id=>packs.find(p=>p.id===id)?.name).filter(Boolean);
+        return `<div class="directory-row"><div class="directory-name">${s.name}<span>${s.desc}</span></div><div class="directory-tags">${s.category} · 内容源</div><div class="fresh ${s.fresh.includes('暂停')?'stale':''}">${s.fresh}</div>${activePacks.length?`<span class="in-pack">已在 ${activePacks.join('、')}</span>`:`<button class="btn" onclick="openAssign('${s.name}')">加入内容包</button>`}</div>`;
+      }).join('') || '<div class="directory-row"><div class="directory-name">没有找到匹配来源<span>换个关键词，或回到内容包浏览相关主题。</span></div></div>';
+    }
+    document.querySelectorAll('[data-view]').forEach(btn=>btn.addEventListener('click',()=>{
+      document.querySelectorAll('[data-view]').forEach(x=>x.classList.toggle('active',x===btn));
+      const isPacks=btn.dataset.view==='packs'; document.querySelector('#packView').hidden=!isPacks; document.querySelector('#sourceView').hidden=isPacks;
+      document.querySelector('#stepLabel').textContent=isPacks?'订阅入口 · 选内容包':'浏览目录 · 全部源'; if(!isPacks) renderDirectory(); window.scrollTo(0,0);
+    }));
+    document.querySelector('#directorySearch').addEventListener('input',renderDirectory);
+    document.querySelector('#directoryFilter').addEventListener('change',renderDirectory);
+    window.openAssign=name=>{
+      pendingDirectorySource=directorySources.find(s=>s.name===name); const selected=packs.filter(p=>p.selected);
+      document.querySelector('#assignDesc').textContent=`选择“${name}”要加入的内容包。来源不会产生独立订阅。`;
+      document.querySelector('#packChoice').innerHTML=selected.length?selected.map((p,i)=>`<label><input type="radio" name="targetPack" value="${p.id}" ${i===0?'checked':''}>${p.name}<span class="dedupe">当前 ${p.sourceItems.filter(x=>x.enabled).length} 个来源</span></label>`).join(''):'<div class="dedupe">你还没有订阅内容包。请先返回“选内容包”订阅一个主题包。</div>';
+      document.querySelector('#confirmAssign').hidden=!selected.length; document.querySelector('#assignDialog').hidden=false;
+    };
+    document.querySelector('#cancelAssign').addEventListener('click',()=>document.querySelector('#assignDialog').hidden=true);
+    document.querySelector('#confirmAssign').addEventListener('click',()=>{
+      const choice=document.querySelector('input[name="targetPack"]:checked'); if(!choice||!pendingDirectorySource)return;
+      const p=packs.find(x=>x.id===choice.value); const exists=p.sourceItems.some(x=>x.name===pendingDirectorySource.name);
+      if(!exists)p.sourceItems.push({id:`${p.id}-custom-${Date.now()}`,name:pendingDirectorySource.name,desc:pendingDirectorySource.desc,frequency:pendingDirectorySource.fresh,enabled:true});
+      if(!pendingDirectorySource.packs.includes(p.id))pendingDirectorySource.packs.push(p.id);
+      p.sources=p.sourceItems.filter(x=>x.enabled).length; document.querySelector('#assignDialog').hidden=true; render(); renderDirectory();
+      const t=document.querySelector('#toast'); t.textContent=`${pendingDirectorySource.name} 已加入 ${p.name}`; t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),1900);
     });
     render();
   </script>

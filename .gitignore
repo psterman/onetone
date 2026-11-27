@@ -127,3 +127,22 @@ daily-image-site-open/
 
 # 本机凭据：YouTube OAuth 客户端与 token（scripts/upload-youtube.mjs 用）
 .secrets/
+
+# LookOn local release artifacts and visual exports (source lives in extensions/lookon/)
+/artifacts/lookon-edge-store/
+/artifacts/lookon-posters/
+/artifacts/lookon-promo/
+/artifacts/lookon-store/
+/extensions/lookon-edge/
+/design-mock/lookon-*.html
+/output/lookon-ui/
+/output/content-pack-all-sources.png
+/output/content-pack-assign-source.png
+/output/content-subscribe-*.html
+/output/content-subscribe-*.png
+/output/live-latest-subscribe-review.png
+/output/lookon-sidepanel-visual.html
+
+# TourBox is a separate project, not part of OneTone
+/_tmp_tourbox/
+/tourbox-nl/
