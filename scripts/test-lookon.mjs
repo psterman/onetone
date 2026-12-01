@@ -746,7 +746,7 @@ assert.ok(calls >= 10);
 
 {
   // reading-mode primary btn must not stay color:#fff on white bg
-  const { readFileSync } = await import('node:fs');
+  const { readFileSync, existsSync } = await import('node:fs');
   const css = readFileSync(join(root, 'daily-image-site-open/site/portal.css'), 'utf8');
   assert.match(css, /\.ino-article\.is-reading \.actions \.btn\.primary\{[^}]*color:var\(--primary\)/);
   const render = readFileSync(join(root, 'daily-image-site-open/site/portal-render.mjs'), 'utf8');
