@@ -165,7 +165,7 @@ reshell(
   "support.html",
   "support",
   "支持项目 — 一声 OneTone",
-  "通过爱发电自愿支持一声 OneTone 的持续维护与改进。",
+  "自愿支持一声 OneTone 的持续维护与改进。",
   ["css/support.css"]
 );
 
