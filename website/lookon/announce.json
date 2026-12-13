@@ -1,9 +1,41 @@
 {
-  "latest": "0.11.52",
-  "title": "过目 0.11.52",
-  "body": "会话正文保真：同身份择优升级，纯文本可被 Markdown/API 正文补全，不重复不降级；重开对话自然补全：打开过的页可升级旧纯文本；full 会话不再误拦 web merge。商店可热更；解压安装请下最新 ZIP。",
-  "highlight": "本版：会话正文保真：同身份择优升级，纯文本可被 Markdown/API 正文补全，不重复不降级",
+  "latest": "0.11.53",
+  "title": "杩囩洰 0.11.53",
+  "body": "鑷畾涔変細璇濇柟妗堬細閫?JSONL 鈫?鑷姩璇嗗埆鏍煎紡 鈫?纭鍚庡啀瀵煎叆锛涙湭鐭ユ牸寮忓彲瀛樿崏绋匡紱鏈湴鍚屾娣诲姞椤碉細榛樿棰勮浜у搧锛屽熬閮ㄦ彁渚涜嚜瀹氫箟鏂囦欢/鐩綍璇嗗埆銆傚晢搴楀彲鐑洿锛涜В鍘嬪畨瑁呰涓嬫渶鏂?ZIP銆?,
+  "highlight": "鏈増锛氳嚜瀹氫箟浼氳瘽鏂规锛氶€?JSONL 鈫?鑷姩璇嗗埆鏍煎紡 鈫?纭鍚庡啀瀵煎叆锛涙湭鐭ユ牸寮忓彲瀛樿崏绋?,
   "ctaUrl": "https://chromewebstore.google.com/detail/%E8%BF%87%E7%9B%AE/pinbbhdoegcoacbkhghjnfdfjipkhbfh",
   "releaseUrl": "https://github.com/psterman/lookon/releases/latest",
-  "badge": ""
+  "badge": "",
+  "locales": {
+    "en": {
+      "title": "Lookon 0.11.53",
+      "body": "Custom session schemes: pick JSONL 鈫?detect format 鈫?confirm, then import; save drafts when unknown. Local sync add page: presets first, custom file/folder detect at the bottom. Store can hot-update; for unpacked installs download the latest ZIP.",
+      "highlight": "This release: custom session schemes 鈥?pick JSONL 鈫?detect format 鈫?confirm import; drafts for unknown formats"
+    },
+    "zh-TW": {
+      "title": "閬庣洰 0.11.53",
+      "body": "鑷▊鏈冭┍鏂规锛氶伕 JSONL 鈫?鑷嫊杈ㄨ瓨鏍煎紡 鈫?纰鸿獚寰屽啀鍖叆锛涙湭鐭ユ牸寮忓彲瀛樿崏绋匡紱鏈鍚屾鏂板闋侊細闋愯ō鐢㈠搧鍎厛锛屽簳閮ㄦ彁渚涜嚜瑷傛獢妗堬紡鐩寗杈ㄨ瓨銆傚晢搴楀彲鐔辨洿鏂帮紱瑙ｅ瀹夎璜嬩笅杓夋渶鏂?ZIP銆?,
+      "highlight": "鏈増锛氳嚜瑷傛渻瑭辨柟妗堬細閬?JSONL 鈫?鑷嫊杈ㄨ瓨鏍煎紡 鈫?纰鸿獚寰屽啀鍖叆锛涙湭鐭ユ牸寮忓彲瀛樿崏绋?
+    },
+    "ja": {
+      "title": "閬庣洰 0.11.53",
+      "body": "銈偣銈裤儬銈汇儍銈枫儳銉虫柟妗堬細JSONL 銈掗伕銇?鈫?褰㈠紡銈掕嚜鍕曡瓨鍒?鈫?纰鸿獚銇椼仸鍙栥倞杈笺伩銆傛湭鐭ュ舰寮忋伅涓嬫浉銇嶅彲銆傘儹銉笺偒銉悓鏈熴伄杩藉姞鐢婚潰銇儣銉偦銉冦儓鍎厛銆佷笅閮ㄣ仹銈偣銈裤儬妞滃嚭銆傘偣銉堛偄銇儧銉冦儓鏇存柊鍙€傝В鍑嶃偆銉炽偣銉堛兗銉伅鏈€鏂?ZIP 銈掋€?,
+      "highlight": "鏈増锛氥偒銈广偪銉犮偦銉冦偡銉с兂鏂规 鈥?JSONL 閬告姙 鈫?褰㈠紡璀樺垾 鈫?纰鸿獚銇椼仸鍙栥倞杈笺伩锛堟湭鐭ャ伅涓嬫浉銇嶏級"
+    },
+    "ko": {
+      "title": "瓿茧 0.11.53",
+      "body": "靷毄鞛?歆€鞝?靹胳厴 氚╈晥: JSONL 靹犿儩 鈫?順曥嫕 鞛愲彊 鞚胳嫕 鈫?頇曥澑 頉?臧€鞝胳槫旮? 鞎?靾?鞐嗠姅 順曥嫕鞚€ 齑堨晥 鞝€鞛? 搿滌滑 霃欔赴頇?於旉皜 頇旊┐鞚€ 靷爠 靹れ爼 鞝滍拡 鞖办劆, 頃橂嫧鞐?靷毄鞛?歆€鞝?韺岇澕/韽措崝 鞚胳嫕. 鞀ろ啝鞏?頃梾雿办澊韸?臧€電? 鞎曥稌 頃挫牅電?斓滌嫚 ZIP.",
+      "highlight": "鞚措矆 氩勳爠: 靷毄鞛?歆€鞝?靹胳厴 氚╈晥 鈥?JSONL 靹犿儩 鈫?順曥嫕 鞚胳嫕 鈫?頇曥澑 頉?臧€鞝胳槫旮?鞎?靾?鞐嗢溂氅?齑堨晥)"
+    },
+    "es": {
+      "title": "Lookon 0.11.53",
+      "body": "Esquemas de sesi贸n personalizados: elige JSONL 鈫?detectar formato 鈫?confirmar e importar; borrador si es desconocido. A帽adir sync local: productos predefinidos primero; detecci贸n de archivo/carpeta al final. La tienda puede actualizar en caliente; para ZIP descarga el 煤ltimo.",
+      "highlight": "Esta versi贸n: esquemas personalizados 鈥?elige JSONL 鈫?detectar formato 鈫?confirmar importaci贸n; borrador si es desconocido"
+    },
+    "ru": {
+      "title": "Lookon 0.11.53",
+      "body": "袩芯谢褜蟹芯胁邪褌械谢褜褋泻懈械 褋褏械屑褘 褋械褋褋懈泄: 胁褘斜械褉懈褌械 JSONL 鈫?褉邪褋锌芯蟹薪邪褌褜 褎芯褉屑邪褌 鈫?锌芯写褌胁械褉写懈褌褜 懈 懈屑锌芯褉褌懈褉芯胁邪褌褜; 褔械褉薪芯胁懈泻 锌褉懈 薪械懈蟹胁械褋褌薪芯屑 褎芯褉屑邪褌械. 袥芯泻邪谢褜薪邪褟 褋懈薪褏褉芯薪懈蟹邪褑懈褟: 褋薪邪褔邪谢邪 谐芯褌芯胁褘械 锌褉芯写褍泻褌褘, 胁薪懈蟹褍 褋胁芯褢 褉邪褋锌芯蟹薪邪胁邪薪懈械 褎邪泄谢芯胁/锌邪锌芯泻. 袦邪谐邪蟹懈薪 屑芯卸械褌 芯斜薪芯胁懈褌褜褋褟 褋邪屑; 写谢褟 ZIP 褋泻邪褔邪泄褌械 锌芯褋谢械写薪懈泄.",
+      "highlight": "袙 褝褌芯屑 胁褘锌褍褋泻械: 褋胁芯懈 褋褏械屑褘 褋械褋褋懈泄 鈥?JSONL 鈫?褉邪褋锌芯蟹薪邪褌褜 褎芯褉屑邪褌 鈫?锌芯写褌胁械褉写懈褌褜 懈屑锌芯褉褌; 褔械褉薪芯胁懈泻 锌褉懈 薪械懈蟹胁械褋褌薪芯屑 褎芯褉屑邪褌械"
+    }
+  }
 }
