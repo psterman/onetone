@@ -7,7 +7,7 @@
   <style>html,body{background:#000;color-scheme:dark}</style>
   <script src="js/theme-init.js"></script>
   <title>隐私政策 — 过目 Lookon</title>
-  <meta name="description" content="过目 Lookon（Chrome 扩展）隐私政策 v0.11.42：侧栏 AI 阅读；AI 目录与本机会话记忆；跟随解读、Jina、公共备用与过目站联动默认关闭；正文与提示发往你选定的第三方 AI，遵守 Chrome Web Store Limited Use。">
+  <meta name="description" content="过目 Lookon（Chrome 扩展）隐私政策 v0.11.58：侧栏 AI 阅读；AI 目录与本机会话记忆；跟随解读、Jina、公共备用与过目站联动默认关闭；正文与提示发往你选定的第三方 AI，遵守 Chrome Web Store Limited Use。">
   <link rel="canonical" href="https://www.onetone.app/lookon-privacy.html">
   <link rel="icon" href="assets/logo.png" type="image/png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -93,7 +93,7 @@
 <main class="page-main max-w-2xl mx-auto px-6 pb-16 prose-dark">
   <div class="lookon-doc" data-lang-content="zh">
     <h1 class="text-3xl font-bold text-white mb-4">过目 Lookon（Chrome 扩展）隐私政策</h1>
-    <p><strong>适用产品</strong>：过目 Lookon —— Chrome 应用商店上的 Chrome 扩展（Manifest V3）<br><strong>最近更新</strong>：2026-12-17<br><strong>扩展版本</strong>：0.11.56</p>
+    <p><strong>适用产品</strong>：过目 Lookon —— Chrome 应用商店上的 Chrome 扩展（Manifest V3）<br><strong>最近更新</strong>：2026-12-21<br><strong>扩展版本</strong>：0.11.58</p>
     <blockquote>本政策适用于过目 Lookon 这个 Chrome 扩展。它与「过目站」（my.onetone.app）和「一声 OneTone」桌面端是不同产品：桌面端的隐私政策见 <a href="https://www.onetone.app/privacy" class="text-mac-accent">www.onetone.app/privacy</a>。过目站与本扩展由同一开发者维护；扩展侧与过目站交接的数据流见第 3.1 节。</blockquote>
     <p>本扩展对从 Chrome API 获得的信息的使用将遵守 <a href="https://developer.chrome.com/docs/webstore/program-policies/user-data" class="text-mac-accent">Chrome Web Store 用户数据政策</a>，包括 Limited Use 要求。扩展<strong>不出售</strong>用户数据；除为提供本政策已披露功能所必需的传输外，不向第三方出售或转移用户数据，也不将用户数据用于授信评估、个性化广告或与网页阅读／解读无关的目的。</p>
 
@@ -261,7 +261,7 @@
 
   <div class="lookon-doc" data-lang-content="en">
     <h1 class="text-3xl font-bold text-white mb-4">Privacy Policy — Lookon Chrome Extension</h1>
-    <p><strong>Product</strong>: Lookon — Chrome Web Store extension (Manifest V3)<br><strong>Last updated</strong>: 2026-12-17<br><strong>Extension version</strong>: 0.11.56</p>
+    <p><strong>Product</strong>: Lookon — Chrome Web Store extension (Manifest V3)<br><strong>Last updated</strong>: 2026-12-21<br><strong>Extension version</strong>: 0.11.58</p>
     <p>Use of information received from Chrome APIs will adhere to the <a href="https://developer.chrome.com/docs/webstore/program-policies/user-data" class="text-mac-accent">Chrome Web Store User Data Policy</a>, including the Limited Use requirements. The extension does <strong>not sell</strong> user data. Except for transfers needed to provide the disclosed features, user data is not sold or transferred to third parties for purposes unrelated to page reading/interpretation, ads personalization, or creditworthiness.</p>
     <p class="mb-4">Lookon is a Chrome AI reading extension: side-panel page interpretation, plus optional selection toolbar and page floating button; on supported chat sites, an AI catalog and local session memory help browse and save answers. When you actively summarize, interpret, translate, ask about a selection, use a floating-button command, or screenshot-ask, it reads the page body/selection needed for the request and sends it to the third-party AI channel you selected (Kimi, WorkBuddy/CodeBuddy, 小浣熊, OpenCode Zen, Kilo public, or Pollinations public). Auto-follow, selection toolbar, floating button, public-channel failover, and portal integration are <strong>off by default</strong>. When public failover is enabled and the active channel is Kilo, failed/timeout/401/403 requests <strong>fall back serially</strong> to Pollinations—so the same request content may reach Pollinations. On supported <strong>Google Chrome</strong>, users may choose on-device Gemini (Chrome Built-in AI / Nano): inference stays on-device and does not go through Lookon servers; if unavailable, the extension prompts for a public or signed-in channel.</p>
     <p class="mb-4"><strong>When page body/selection is read</strong>: Not merely because you open or switch tabs. Triggers include manual side-panel actions and shortcuts, the context-menu interpret action, enabled selection toolbar / auto-quote, enabled floating-button commands, enabled auto-follow (while the side panel is open), AI catalog / session-snapshot scripts on adapted chat sites, optional Claude/Gemini history sync you start, optional local Agent folder import you authorize, and portal “AI reading” / extraction after portal integration is enabled and authorized. Screenshot-ask currently sends extracted visible page text (image kept locally for panel preview unless a future vision channel is disclosed). Closing the side panel stops side-panel follow/polling; it does <strong>not</strong> by itself disable portal integration, selection toolbar, floating button, or an already-armed import alarm.</p>

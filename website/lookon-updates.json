@@ -4,9 +4,59 @@
     "zh": "过目更新列表",
     "en": "Lookon updates"
   },
-  "updatedAt": "2026-12-17",
+  "updatedAt": "2026-12-21",
   "sourceChangelog": "https://github.com/psterman/lookon/blob/main/CHANGELOG.md",
   "releases": [
+    {
+      "version": "0.11.58",
+      "date": "2026-12-21",
+      "releaseUrl": "https://github.com/psterman/lookon/releases/tag/v0.11.58",
+      "title": {
+        "zh": "修复 Windows Codex「立即同步」因 voidCopyPathHint 未定义而失败；",
+        "en": "鈥?Fix Windows Codex Sync Now failing with voidCopyPathHint is not define"
+      },
+      "summary": {
+        "zh": "修复 Windows Codex「立即同步」因 voidCopyPathHint 未定义而失败；更换 sessions 目录不再误报未匹配；识别 rollout-*.jsonl.zst。",
+        "en": "鈥?Fix Windows Codex Sync Now failing with voidCopyPathHint is not defined; 鈥?Stop false \"no match\" when changing sessions folder; keep .jsonl.zst rollouts"
+      },
+      "specs": [
+        {
+          "id": "spec-1",
+          "zh": "修复 Windows Codex「立即同步」因 voidCopyPathHint 未定义而失败",
+          "en": "鈥?Fix Windows Codex Sync Now failing with voidCopyPathHint is not defined"
+        },
+        {
+          "id": "spec-2",
+          "zh": "更换 sessions 目录不再误报未匹配；识别 rollout-*.jsonl.zst",
+          "en": "鈥?Stop false \"no match\" when changing sessions folder; keep .jsonl.zst rollouts"
+        }
+      ]
+    },
+    {
+      "version": "0.11.57",
+      "date": "2026-12-17",
+      "releaseUrl": "https://github.com/psterman/lookon/releases/tag/v0.11.57",
+      "title": {
+        "zh": "修复商店 ZIP：改用规范正斜杠路径条目，避免 Edge 安装后报「This extension",
+        "en": "修复商店 ZIP：改用规范正斜杠路径条目，避免 Edge 安装后报「This extension may have been corrupted"
+      },
+      "summary": {
+        "zh": "修复商店 ZIP：改用规范正斜杠路径条目，避免 Edge 安装后报「This extension may have been corrupted」；打包脚本不再使用 PowerShell Compress-Archive（Windows 会写出反斜杠）。",
+        "en": "修复商店 ZIP：改用规范正斜杠路径条目，避免 Edge 安装后报「This extension may have been corrupted」；打包脚本不再使用 PowerShell Compress-Archive（Windows 会"
+      },
+      "specs": [
+        {
+          "id": "spec-1",
+          "zh": "修复商店 ZIP：改用规范正斜杠路径条目，避免 Edge 安装后报「This extension may have been corrupted」",
+          "en": "修复商店 ZIP：改用规范正斜杠路径条目，避免 Edge 安装后报「This extension may have been corrupted」"
+        },
+        {
+          "id": "spec-2",
+          "zh": "打包脚本不再使用 PowerShell Compress-Archive（Windows 会写出反斜杠）",
+          "en": "打包脚本不再使用 PowerShell Compress-Archive（Windows 会写出反斜杠）"
+        }
+      ]
+    },
     {
       "version": "0.11.56",
       "date": "2026-12-17",
